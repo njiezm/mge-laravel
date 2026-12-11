@@ -1,0 +1,176 @@
+// ── Cartes ──────────────────────────────────────────────────────────────
+.carte {
+    background: var(--mg-surface);
+    border: 1px solid var(--mg-line);
+    border-radius: $border-radius-lg;
+    box-shadow: var(--mg-ombre);
+    &__entete {
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+        padding: 1rem 1.25rem; border-bottom: 1px solid var(--mg-line);
+        h2, h3 { margin: 0; font-size: 1.05rem; }
+        .sous-titre { font-size: .8rem; color: var(--mg-muted); margin: .1rem 0 0; font-family: $font-family-sans-serif; }
+    }
+    &__corps { padding: 1.25rem; }
+    &__pied { padding: .8rem 1.25rem; border-top: 1px solid var(--mg-line); font-size: .85rem; }
+    &--plate { box-shadow: none; }
+    &--accent { border-top: 3px solid var(--mg-accent); }
+}
+
+// ── Tuiles KPI : barre de couleur à gauche ──────────────────────────────
+.kpi {
+    position: relative; overflow: hidden;
+    background: var(--mg-surface); border: 1px solid var(--mg-line); border-radius: $border-radius-lg;
+    padding: 1.1rem 1.2rem 1.05rem 1.45rem; box-shadow: var(--mg-ombre);
+    display: flex; align-items: flex-start; gap: .9rem; height: 100%;
+    &::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--kpi-couleur, #{$mg-indigo}); }
+    &__icone {
+        width: 42px; height: 42px; border-radius: .75rem; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        color: var(--kpi-couleur, #{$mg-indigo});
+        background: color-mix(in srgb, var(--kpi-couleur, #{$mg-indigo}) 13%, transparent);
+    }
+    &__libelle { font-size: .78rem; font-weight: 700; color: var(--mg-muted); text-transform: uppercase; letter-spacing: .05em; }
+    &__valeur { font-family: $font-family-serif; font-size: 1.9rem; font-weight: 600; color: var(--mg-titre); line-height: 1.1; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+    &__detail { font-size: .8rem; color: var(--mg-muted); margin-top: .2rem; }
+    a.stretched-link:focus-visible { outline: none; }
+    &:has(a.stretched-link:focus-visible) { outline: 3px solid var(--mg-orange); outline-offset: 2px; }
+    &--indigo { --kpi-couleur: #{$mg-indigo}; }
+    &--orange { --kpi-couleur: #{$mg-orange}; }
+    &--rouge { --kpi-couleur: #{$mg-danger}; }
+    &--vert { --kpi-couleur: #{$mg-success}; }
+    &--navy { --kpi-couleur: #{$mg-navy-soft}; }
+    &--bleu { --kpi-couleur: #{$mg-info}; }
+}
+[data-bs-theme='dark'] .kpi--navy { --kpi-couleur: #8d9bea; }
+
+// ── Badges de statut doux ───────────────────────────────────────────────
+.badge-statut {
+    display: inline-flex; align-items: center; gap: .4em;
+    padding: .3em .72em; border-radius: 999px;
+    font-size: .74rem; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    border: 1px solid transparent;
+    &::before { content: ''; width: .5em; height: .5em; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    &--gris   { background: #eef0f5; color: #555c78; border-color: #dfe2ec; }
+    &--indigo { background: #eceefa; color: #3f4da0; border-color: #d5daf3; }
+    &--bleu   { background: #e6f1fa; color: #1f6aa3; border-color: #c8e0f3; }
+    &--violet { background: #f1ebfa; color: #6a3fa8; border-color: #e0d3f3; }
+    &--vert   { background: #e5f4ec; color: #22744a; border-color: #c4e6d2; }
+    &--rouge  { background: #fcebea; color: #b12d24; border-color: #f5cbc8; }
+    &--orange { background: #fff2df; color: #9a5a00; border-color: #fbdcae; }
+    &--sans-point::before { display: none; }
+}
+[data-bs-theme='dark'] .badge-statut {
+    &--gris   { background: rgba(155, 163, 198, .14); color: #c3c8e0; border-color: transparent; }
+    &--indigo { background: rgba(141, 155, 234, .16); color: #b4bdf4; border-color: transparent; }
+    &--bleu   { background: rgba(47, 128, 192, .2); color: #8ec5ef; border-color: transparent; }
+    &--violet { background: rgba(122, 79, 184, .22); color: #c9aef0; border-color: transparent; }
+    &--vert   { background: rgba(46, 139, 87, .2); color: #8fd8ae; border-color: transparent; }
+    &--rouge  { background: rgba(200, 55, 45, .22); color: #f2a19a; border-color: transparent; }
+    &--orange { background: rgba(241, 143, 1, .18); color: #f7c06b; border-color: transparent; }
+}
+
+// ── Tableaux clairs ─────────────────────────────────────────────────────
+.table-mg {
+    margin: 0; font-size: .875rem;
+    --bs-table-hover-bg: var(--mg-accent-doux);
+    > thead th {
+        font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+        color: var(--mg-muted); background: var(--mg-surface-2); border-bottom: 1px solid var(--mg-line);
+        white-space: nowrap; padding-top: .7rem; padding-bottom: .7rem;
+        a { color: inherit; text-decoration: none; display: inline-flex; gap: .25rem; align-items: center; }
+        a:hover { color: var(--mg-accent-fort); }
+        &.trie a { color: var(--mg-accent-fort); }
+    }
+    > tbody td { border-color: var(--mg-line); vertical-align: middle; }
+    > tbody tr:last-child td { border-bottom: 0; }
+    .cellule-principale { font-weight: 700; color: var(--mg-titre); }
+    .cellule-secondaire { font-size: .78rem; color: var(--mg-muted); }
+}
+.table-responsive { border-radius: 0 0 $border-radius-lg $border-radius-lg; }
+
+// ── Barres de progression ───────────────────────────────────────────────
+.jauge {
+    height: 7px; border-radius: 999px; background: var(--mg-line); overflow: hidden; min-width: 70px;
+    &__barre { height: 100%; border-radius: 999px; background: var(--mg-accent); transition: width .3s ease; }
+    &--orange .jauge__barre { background: $mg-orange; }
+    &--rouge .jauge__barre { background: $mg-danger; }
+    &--vert .jauge__barre { background: $mg-success; }
+}
+
+// ── États vides ─────────────────────────────────────────────────────────
+.etat-vide {
+    text-align: center; padding: 2.5rem 1.25rem; color: var(--mg-muted);
+    &__icone {
+        width: 56px; height: 56px; margin: 0 auto .9rem; border-radius: 1rem;
+        display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        background: var(--mg-accent-doux); color: var(--mg-accent-fort);
+    }
+    h3 { font-size: 1.05rem; margin-bottom: .3rem; }
+    p { margin: 0 auto; max-width: 44ch; font-size: .9rem; }
+}
+
+// ── Alertes (liste) ─────────────────────────────────────────────────────
+.liste-alertes { list-style: none; margin: 0; padding: 0; }
+.alerte-ligne {
+    display: flex; gap: .8rem; align-items: flex-start; padding: .85rem 1.25rem; border-bottom: 1px solid var(--mg-line);
+    &:last-child { border-bottom: 0; }
+    &__icone {
+        width: 34px; height: 34px; border-radius: .6rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        &--critique { background: #fcebea; color: $mg-danger; }
+        &--attention { background: #fff2df; color: $mg-orange-dark; }
+        &--info { background: #e6f1fa; color: $mg-info; }
+    }
+    &__titre { font-weight: 700; font-size: .9rem; color: var(--mg-titre); }
+    &__message { font-size: .82rem; color: var(--mg-muted); margin: .1rem 0 0; }
+}
+[data-bs-theme='dark'] .alerte-ligne__icone {
+    &--critique { background: rgba(200, 55, 45, .2); color: #f2a19a; }
+    &--attention { background: rgba(241, 143, 1, .18); color: #f7c06b; }
+    &--info { background: rgba(47, 128, 192, .2); color: #8ec5ef; }
+}
+
+// ── Messages flash ──────────────────────────────────────────────────────
+.alert { border-width: 0 0 0 4px; border-radius: .75rem; font-size: .9rem; }
+.alert-success { border-left-color: $mg-success; }
+.alert-danger { border-left-color: $mg-danger; }
+.alert-warning { border-left-color: $mg-orange; }
+.alert-info { border-left-color: $mg-info; }
+
+// ── Boutons ─────────────────────────────────────────────────────────────
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.btn-primary { --bs-btn-hover-bg: #{$mg-indigo-dark}; --bs-btn-hover-border-color: #{$mg-indigo-dark}; }
+.btn-orange {
+    --bs-btn-color: #1b2140; --bs-btn-bg: #{$mg-orange}; --bs-btn-border-color: #{$mg-orange};
+    --bs-btn-hover-color: #1b2140; --bs-btn-hover-bg: #f6a83a; --bs-btn-hover-border-color: #f6a83a;
+    --bs-btn-active-bg: #{$mg-orange-dark}; --bs-btn-active-border-color: #{$mg-orange-dark};
+}
+.btn-doux {
+    --bs-btn-color: var(--mg-accent-fort); --bs-btn-bg: var(--mg-accent-doux); --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--mg-accent); --bs-btn-hover-border-color: var(--mg-accent);
+}
+
+// ── Formulaires ─────────────────────────────────────────────────────────
+.form-label { color: var(--mg-titre); }
+.barre-filtres {
+    display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--mg-line);
+    .form-select, .form-control { min-width: 160px; }
+    .champ-recherche { flex: 1; min-width: 220px; }
+}
+
+// ── Modales ─────────────────────────────────────────────────────────────
+.modal-content { border: 1px solid var(--mg-line); box-shadow: var(--mg-ombre-forte); }
+.modal-header { border-bottom-color: var(--mg-line); .modal-title { font-family: $font-family-serif; } }
+.modal-footer { border-top-color: var(--mg-line); gap: .5rem; > * { margin: 0; } }
+
+// ── Listes de définitions (fiche) ───────────────────────────────────────
+.infos {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem 1.25rem; margin: 0;
+    dt { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mg-muted); }
+    dd { margin: .15rem 0 0; font-weight: 600; color: var(--mg-titre); }
+}
+
+.pastille-niveau { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .35rem; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--mg-accent-doux); color: var(--mg-accent-fort); }
+
+.pagination { --bs-pagination-border-radius: .6rem; margin: 0; }

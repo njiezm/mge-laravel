@@ -1,0 +1,147 @@
+// ── Tableau de bord ─────────────────────────────────────────────────────
+.dossier-focus {
+    display: flex; flex-direction: column; gap: .5rem; height: 100%;
+    &__code { font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: var(--mg-orange); text-transform: uppercase; }
+    &__client { font-family: $font-family-serif; font-size: 1.3rem; font-weight: 600; color: var(--mg-titre); line-height: 1.2; }
+    &__meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .82rem; color: var(--mg-muted); i { margin-right: .25rem; } }
+}
+.projection {
+    &__chiffre { font-family: $font-family-serif; font-size: 2.4rem; font-weight: 600; color: var(--mg-titre); line-height: 1; }
+}
+.anneau { position: relative; width: 100%; max-width: 230px; margin: 0 auto; }
+
+// ── Gantt (frappe-gantt, MIT) ───────────────────────────────────────────
+.gantt-cadre {
+    overflow: hidden; border-radius: 0 0 $border-radius-lg $border-radius-lg;
+    --g-arrow-color: var(--mg-muted);
+    --g-bar-color: #{$mg-indigo};
+    --g-bar-border: transparent;
+    --g-tick-color-thick: var(--mg-line-forte);
+    --g-tick-color: var(--mg-line);
+    --g-actions-background: var(--mg-surface-2);
+    --g-border-color: var(--mg-line);
+    --g-text-muted: var(--mg-muted);
+    --g-text-light: #fff;
+    --g-text-dark: var(--mg-ink);
+    --g-progress-color: rgba(0, 0, 0, .18);
+    --g-handle-color: transparent;
+    --g-weekend-label-color: var(--mg-muted);
+    --g-expected-progress: transparent;
+    --g-header-background: var(--mg-surface);
+    --g-row-color: var(--mg-surface);
+    --g-row-border-color: var(--mg-line);
+    --g-today-highlight: #{$mg-orange};
+    --g-weekend-highlight-color: var(--mg-surface-2);
+    --g-popup-actions: var(--mg-surface-2);
+    .gantt-container { border-radius: 0; font-family: $font-family-sans-serif; max-height: calc(100vh - 290px); }
+    .gantt .bar-label { font-weight: 700; font-size: 12px; }
+    .gantt .bar-wrapper { cursor: pointer; }
+    .gantt .bar-wrapper .bar-progress { fill: rgba(255, 255, 255, .28) !important; }
+    .gantt .bar-wrapper:hover .bar, .gantt .bar-wrapper.active .bar { filter: brightness(1.08); }
+    @each $nom, $couleur in ('gris': #8a90a8, 'indigo': $mg-indigo, 'bleu': $mg-info, 'violet': $mg-violet, 'vert': $mg-success, 'rouge': $mg-danger) {
+        .gantt .gantt-statut-#{$nom} .bar { fill: $couleur; }
+    }
+    .gantt .gantt-retard .bar { fill: $mg-danger; stroke: #7a1a14; stroke-width: 1.5; }
+    .popup-wrapper { font-family: $font-family-sans-serif; border-radius: .75rem; box-shadow: var(--mg-ombre-forte); background: var(--mg-surface); color: var(--mg-ink); }
+    .popup-wrapper .title { color: var(--mg-titre); font-weight: 800; }
+}
+.legende { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .78rem; color: var(--mg-muted);
+    span { display: inline-flex; align-items: center; gap: .35rem; }
+    i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+}
+
+// ── Kanban ──────────────────────────────────────────────────────────────
+.kanban {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 1rem;
+    overflow-x: auto; padding-bottom: .5rem; align-items: start;
+    &__colonne {
+        background: var(--mg-surface-2); border: 1px solid var(--mg-line); border-radius: $border-radius-lg;
+        display: flex; flex-direction: column; max-height: calc(100vh - 250px); min-height: 220px;
+        border-top: 3px solid var(--colonne-couleur, var(--mg-line));
+        &.cible-ok { outline: 2px dashed var(--mg-accent); outline-offset: -4px; background: var(--mg-accent-doux); }
+        &.cible-interdite { opacity: .45; }
+    }
+    &__entete { display: flex; align-items: center; justify-content: space-between; padding: .8rem .9rem .5rem;
+        h2 { font-size: .9rem; margin: 0; font-family: $font-family-sans-serif; font-weight: 800; }
+    }
+    &__liste { padding: .4rem .6rem .8rem; overflow-y: auto; display: flex; flex-direction: column; gap: .55rem; min-height: 60px; flex: 1; }
+    &__carte {
+        background: var(--mg-surface); border: 1px solid var(--mg-line); border-radius: .75rem; padding: .7rem .8rem;
+        box-shadow: var(--mg-ombre); cursor: grab; position: relative;
+        &:active { cursor: grabbing; }
+        &.en-deplacement { opacity: .5; }
+        &.retard { border-left: 3px solid $mg-danger; }
+        .code { font-size: .72rem; font-weight: 800; color: var(--mg-accent-fort); letter-spacing: .03em; }
+        .client { font-weight: 700; font-size: .88rem; color: var(--mg-titre); line-height: 1.3; }
+        .meta { display: flex; justify-content: space-between; align-items: center; margin-top: .45rem; font-size: .75rem; color: var(--mg-muted); }
+        &:focus-visible { outline: 3px solid var(--mg-orange); }
+    }
+}
+
+// ── Calendrier (FullCalendar, MIT) ──────────────────────────────────────
+.calendrier-cadre {
+    padding: 1rem 1.25rem 1.25rem;
+    --fc-border-color: var(--mg-line);
+    --fc-page-bg-color: var(--mg-surface);
+    --fc-neutral-bg-color: var(--mg-surface-2);
+    --fc-today-bg-color: var(--mg-orange-doux);
+    --fc-button-bg-color: var(--mg-surface);
+    --fc-button-border-color: var(--mg-line-forte);
+    --fc-button-text-color: var(--mg-ink);
+    --fc-button-hover-bg-color: var(--mg-accent-doux);
+    --fc-button-hover-border-color: var(--mg-accent);
+    --fc-button-active-bg-color: #{$mg-indigo};
+    --fc-button-active-border-color: #{$mg-indigo};
+    --fc-event-border-color: transparent;
+    .fc { font-size: .85rem; }
+    .fc .fc-toolbar-title { font-family: $font-family-serif; font-size: 1.3rem; color: var(--mg-titre); text-transform: capitalize; }
+    .fc .fc-button { border-radius: 999px !important; font-weight: 700; padding: .35rem .9rem; text-transform: capitalize; box-shadow: none !important; }
+    .fc .fc-button-group { gap: .3rem; }
+    .fc .fc-button-active { color: #fff !important; }
+    .fc-event { border-radius: 6px; padding: 1px 4px; font-weight: 600; cursor: pointer; }
+    .fc-ferie { background: repeating-linear-gradient(45deg, rgba(241, 143, 1, .12), rgba(241, 143, 1, .12) 6px, transparent 6px, transparent 12px) !important; opacity: 1 !important;
+        .fc-event-title { color: $mg-orange-dark; font-size: .7rem; font-weight: 800; font-style: normal; padding: 2px 4px; }
+    }
+    .fc-col-header-cell-cushion, .fc-daygrid-day-number { color: var(--mg-ink); text-decoration: none; }
+}
+
+// ── Répartition (carte de chaleur) ──────────────────────────────────────
+.charge-cellule {
+    text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .82rem; border-radius: .5rem;
+    padding: .45rem .3rem; min-width: 78px;
+    small { display: block; font-weight: 600; font-size: .68rem; opacity: .8; }
+    &--vide { color: var(--mg-muted); background: var(--mg-surface-2); }
+    &--faible { background: #e5f4ec; color: #22744a; }
+    &--moyenne { background: #eceefa; color: #3f4da0; }
+    &--haute { background: #fff2df; color: #9a5a00; }
+    &--surcharge { background: #fcebea; color: #b12d24; box-shadow: inset 0 0 0 1px #f0b7b2; }
+}
+[data-bs-theme='dark'] .charge-cellule {
+    &--faible { background: rgba(46, 139, 87, .2); color: #8fd8ae; }
+    &--moyenne { background: rgba(141, 155, 234, .16); color: #b4bdf4; }
+    &--haute { background: rgba(241, 143, 1, .18); color: #f7c06b; }
+    &--surcharge { background: rgba(200, 55, 45, .25); color: #f2a19a; box-shadow: none; }
+}
+
+// ── Workflow (étapes) ───────────────────────────────────────────────────
+.etapes {
+    display: flex; gap: .25rem; list-style: none; padding: 0; margin: 0; counter-reset: etape;
+    li { flex: 1; text-align: center; font-size: .72rem; font-weight: 700; color: var(--mg-muted); position: relative; padding-top: 1.7rem; }
+    li::before {
+        counter-increment: etape; content: counter(etape);
+        position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+        width: 1.45rem; height: 1.45rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: var(--mg-surface-2); border: 2px solid var(--mg-line-forte); font-size: .7rem; color: var(--mg-muted);
+    }
+    li.faite::before { background: $mg-success; border-color: $mg-success; color: #fff; content: '✓'; }
+    li.courante { color: var(--mg-titre); }
+    li.courante::before { background: $mg-orange; border-color: $mg-orange; color: #1b2140; }
+}
+
+.ventilation-table input { max-width: 92px; text-align: right; }
+
+// Impression / PDF navigateur
+@media print {
+    .sidebar, .topbar, .page-entete__actions, .barre-filtres { display: none !important; }
+    .contenu { margin: 0 !important; }
+}

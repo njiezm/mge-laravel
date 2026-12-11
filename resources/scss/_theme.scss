@@ -1,0 +1,107 @@
+// Jetons dynamiques (clair / sombre)
+:root,
+[data-bs-theme='light'] {
+    --mg-bg: #{$mg-mist};
+    --mg-surface: #fff;
+    --mg-surface-2: #fafbfe;
+    --mg-ink: #{$mg-ink};
+    --mg-titre: #{$mg-navy};
+    --mg-muted: #{$mg-muted};
+    --mg-line: #{$mg-line};
+    --mg-line-forte: #d5d9e7;
+    --mg-accent: #{$mg-indigo};
+    --mg-accent-fort: #{$mg-indigo-dark};
+    --mg-accent-doux: #eceefa;
+    --mg-orange: #{$mg-orange};
+    --mg-orange-doux: #fff3e0;
+    --mg-ombre: 0 1px 2px rgba(42, 51, 88, .05), 0 4px 16px rgba(42, 51, 88, .05);
+    --mg-ombre-forte: 0 12px 32px rgba(42, 51, 88, .14);
+    --mg-sidebar-bg: #{$mg-navy};
+    --mg-sidebar-texte: rgba(255, 255, 255, .74);
+    --mg-sidebar-actif: rgba(255, 255, 255, .1);
+    --mg-sidebar-ligne: rgba(255, 255, 255, .08);
+    --bs-body-bg: var(--mg-bg);
+}
+
+[data-bs-theme='dark'] {
+    --mg-bg: #10142a;
+    --mg-surface: #171c36;
+    --mg-surface-2: #1c2241;
+    --mg-ink: #e6e9f5;
+    --mg-titre: #f2f4fb;
+    --mg-muted: #9ba3c6;
+    --mg-line: #283055;
+    --mg-line-forte: #343d68;
+    --mg-accent: #8d9bea;
+    --mg-accent-fort: #a9b4f1;
+    --mg-accent-doux: rgba(141, 155, 234, .14);
+    --mg-orange: #f6a83a;
+    --mg-orange-doux: rgba(241, 143, 1, .14);
+    --mg-ombre: 0 1px 2px rgba(0, 0, 0, .3);
+    --mg-ombre-forte: 0 12px 32px rgba(0, 0, 0, .45);
+    --mg-sidebar-bg: #0c1022;
+    --mg-sidebar-texte: rgba(230, 233, 245, .7);
+    --mg-sidebar-actif: rgba(141, 155, 234, .16);
+    --mg-sidebar-ligne: rgba(255, 255, 255, .06);
+    --bs-body-bg: var(--mg-bg);
+    --bs-body-color: var(--mg-ink);
+    --bs-border-color: var(--mg-line);
+    --bs-secondary-color: var(--mg-muted);
+    --bs-tertiary-bg: var(--mg-surface-2);
+    --bs-link-color: var(--mg-accent-fort);
+    --bs-link-color-rgb: 169, 180, 241;
+    --bs-link-hover-color: #c6cdf7;
+    --bs-heading-color: var(--mg-titre);
+    --bs-emphasis-color: #fff;
+    color-scheme: dark;
+
+    .card, .modal-content, .dropdown-menu, .offcanvas { --bs-card-bg: var(--mg-surface); background-color: var(--mg-surface); }
+    .form-control, .form-select { background-color: var(--mg-surface-2); border-color: var(--mg-line-forte); color: var(--mg-ink); }
+    .table { --bs-table-bg: transparent; --bs-table-color: var(--mg-ink); --bs-table-hover-bg: rgba(141, 155, 234, .07); --bs-table-striped-bg: rgba(255, 255, 255, .02); }
+    .btn-outline-secondary { --bs-btn-color: var(--mg-ink); --bs-btn-border-color: var(--mg-line-forte); }
+    .text-muted { color: var(--mg-muted) !important; }
+    .bg-white { background-color: var(--mg-surface) !important; }
+    .btn-light { --bs-btn-bg: var(--mg-surface-2); --bs-btn-border-color: var(--mg-line); --bs-btn-color: var(--mg-ink); --bs-btn-hover-bg: var(--mg-line); --bs-btn-hover-color: #fff; }
+    .page-link { --bs-pagination-bg: var(--mg-surface); --bs-pagination-border-color: var(--mg-line); }
+    .marque-claire { display: none !important; }
+    .marque-sombre { display: inline-block !important; }
+}
+
+.marque-sombre { display: none !important; }
+
+body {
+    background: var(--mg-bg);
+    color: var(--mg-ink);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'tnum' 0;
+}
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 { color: var(--mg-titre); letter-spacing: -.01em; }
+
+// Focus visibles partout (accessibilité clavier)
+:focus-visible {
+    outline: 3px solid var(--mg-orange);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible {
+    outline: 3px solid var(--mg-orange);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.lien-evitement {
+    position: absolute; left: -9999px; top: .5rem; z-index: 2000;
+    background: var(--mg-orange); color: #1b2140; padding: .5rem 1rem; border-radius: 999px; font-weight: 700;
+    &:focus { left: .5rem; }
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.text-titre { color: var(--mg-titre) !important; }
+.text-accent { color: var(--mg-accent-fort) !important; }
+.fw-800 { font-weight: 800; }
+.serif { font-family: $font-family-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

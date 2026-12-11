@@ -1,0 +1,104 @@
+// ---------------------------------------------------------------
+// MG Planner — jetons de la charte MG Expertise
+// (repris de mge-website/resources/scss/_variables.scss)
+// ---------------------------------------------------------------
+
+$mg-navy:        #2a3358;
+$mg-navy-soft:   #3b466d;
+$mg-indigo:      #5868ba;
+$mg-indigo-dark: #4453a3;
+$mg-orange:      #f18f01;
+$mg-orange-dark: #c97400;
+$mg-ink:         #1b2140;
+$mg-muted:       #5d6483;
+$mg-line:        #e3e6f0;
+$mg-mist:        #f4f6fb;
+$mg-cream:       #fbf8f3;
+
+// Couleurs fonctionnelles (statuts, alertes)
+$mg-success: #2e8b57;
+$mg-danger:  #c8372d;
+$mg-info:    #2f80c0;
+$mg-violet:  #7a4fb8;
+
+// Surcharges Bootstrap
+$primary:   $mg-indigo;
+$secondary: $mg-navy-soft;
+$success:   $mg-success;
+$danger:    $mg-danger;
+$warning:   $mg-orange;
+$info:      $mg-info;
+$dark:      $mg-navy;
+$light:     $mg-mist;
+
+$body-color:   $mg-ink;
+$body-bg:      $mg-mist;
+$text-muted:   $mg-muted;
+$border-color: $mg-line;
+$link-color:   $mg-indigo-dark;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$font-family-serif:      'Fraunces', Georgia, 'Times New Roman', serif;
+$headings-font-family:   $font-family-serif;
+$headings-font-weight:   600;
+$headings-color:         $mg-navy;
+$headings-line-height:   1.2;
+$font-size-base:         .9375rem;
+$line-height-base:       1.55;
+
+$h1-font-size: 1.9rem;
+$h2-font-size: 1.55rem;
+$h3-font-size: 1.3rem;
+$h4-font-size: 1.12rem;
+$h5-font-size: 1rem;
+$h6-font-size: .9rem;
+
+$border-radius:    .75rem;
+$border-radius-sm: .5rem;
+$border-radius-lg: 1rem;
+$border-radius-xl: 1.5rem;
+
+$btn-padding-y:    .5rem;
+$btn-padding-x:    1.15rem;
+$btn-font-weight:  700;
+$btn-border-radius: 999px;
+$btn-border-radius-lg: 999px;
+$btn-border-radius-sm: 999px;
+$btn-padding-y-sm: .3rem;
+$btn-padding-x-sm: .8rem;
+
+$input-padding-y: .55rem;
+$input-padding-x: .85rem;
+$input-border-color: #d5d9e7;
+$input-focus-border-color: $mg-indigo;
+$input-border-radius: .65rem;
+$input-border-radius-sm: .5rem;
+$form-label-font-weight: 600;
+$form-label-font-size: .85rem;
+
+$card-border-color: $mg-line;
+$card-border-radius: $border-radius-lg;
+$card-cap-bg: transparent;
+
+$box-shadow-sm: 0 1px 2px rgba($mg-navy, .06);
+$box-shadow:    0 .5rem 1.5rem rgba($mg-navy, .08);
+$box-shadow-lg: 0 1.5rem 3.5rem rgba($mg-navy, .14);
+
+$focus-ring-color: rgba($mg-orange, .55);
+$focus-ring-width: .2rem;
+
+$table-cell-padding-y: .65rem;
+$table-cell-padding-x: .8rem;
+
+$modal-content-border-radius: $border-radius-lg;
+$dropdown-border-radius: .75rem;
+
+$enable-shadows: false;
+$enable-negative-margins: true;
+
+// Mise en page
+$sidebar-largeur: 264px;
+$sidebar-replie:  76px;
+$topbar-hauteur:  64px;

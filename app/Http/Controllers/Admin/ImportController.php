@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ImportRequest;
+use App\Import\AnalyseurImport;
+use App\Import\Entetes;
+use App\Jobs\ImportDossiersJob;
+use App\Models\Import;
+use App\Temps\ServiceTemps;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Import Excel/CSV des dossiers : téléversement → aperçu validé ligne par ligne
+ * → confirmation (création éventuelle des collaborateurs manquants) → job de queue.
+ */
+class ImportController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.imports.index', [
+            'imports' => Import::query()->with('user:id,nom,prenom')->latest()->limit(20)->get(),
+        ]);
+    }
+
+    public function store(ImportRequest $request, AnalyseurImport $analyseur): RedirectResponse
+    {
+        $fichier = $request->file('fichier');
+        $extension = strtolower($fichier->getClientOriginalExtension() ?: 'xlsx');
+        $chemin = $fichier->storeAs('imports', Str::uuid().'.'.$extension, 'local');
+
+        try {
+            $analyse = $analyseur->analyser(Storage::disk('local')->path($chemin));
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($chemin);
+
+            return back()->withErrors(['fichier' => 'Lecture impossible : '.$e->getMessage()]);
+        }
+
+        $import = Import::query()->create([
+            'user_id' => $request->user()->id,
+            'type' => 'dossiers',
+            'fichier' => $chemin,
+            'nom_original' => mb_substr($fichier->getClientOriginalName(), 0, 250),
+            'statut' => 'apercu',
+            'total_lignes' => $analyse['total'],
+            'lignes_valides' => $analyse['valides'],
+            'lignes_erreurs' => $analyse['erreurs'],
+            'rapport' => $analyse,
+        ]);
+
+        return redirect()->route('admin.imports.show', $import);
+    }
+
+    public function show(Import $import): View
+    {
+        return view('admin.imports.show', ['import' => $import, 'r' => $import->rapport ?? []]);
+    }
+
+    public function confirmer(Request $request, Import $import): RedirectResponse
+    {
+        if ($import->statut !== 'apercu') {
+            return back()->withErrors(['import' => 'Cet import a déjà été lancé.']);
+        }
+        $manquants = $import->rapport['manquants'] ?? [];
+        $creer = $request->boolean('creer_manquants');
+        if ($manquants && ! $creer && ! $request->boolean('ignorer_manquants')) {
+            return back()->withErrors(['creer_manquants' => 'Confirmez la création des collaborateurs manquants, ou choisissez de les ignorer.']);
+        }
+        if (($import->lignes_valides ?? 0) === 0) {
+            return back()->withErrors(['import' => 'Aucune ligne valide à importer.']);
+        }
+
+        $import->update(['statut' => 'en_attente', 'options' => ['creer_manquants' => $creer]]);
+        try {
+            ImportDossiersJob::dispatch($import->id);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('admin.imports.show', $import)->withErrors(['import' => 'L\'import a échoué : '.$e->getMessage()]);
+        }
+
+        return redirect()->route('admin.imports.show', $import)
+            ->with('succes', $import->fresh()->statut === 'termine' ? 'Import terminé.' : 'Import lancé : il s\'exécute en arrière-plan.');
+    }
+
+    /** Modèle d'import vide (en-têtes seulement). */
+    public function modele(): StreamedResponse
+    {
+        $classeur = new Spreadsheet;
+        $feuille = $classeur->getActiveSheet()->setTitle('Dossiers');
+        $feuille->fromArray(array_values(Entetes::MODELE), null, 'A1');
+        $derniere = $feuille->getHighestColumn();
+        $feuille->getStyle("A1:{$derniere}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+        $feuille->getStyle("A1:{$derniere}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('2A3358');
+        foreach (range(1, count(Entetes::MODELE)) as $i) {
+            $feuille->getColumnDimensionByColumn($i)->setWidth(18);
+        }
+        $feuille->freezePane('A2');
+
+        return response()->streamDownload(function () use ($classeur) {
+            (new Xlsx($classeur))->save('php://output');
+        }, 'mg-planner-modele-import.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
+    /** Import CSV des temps réels. */
+    public function temps(Request $request, ServiceTemps $temps): RedirectResponse
+    {
+        $request->validate(['fichier_temps' => ['required', 'file', 'max:5120', 'mimes:csv,txt']], [], ['fichier_temps' => 'fichier des temps']);
+        [$n, $erreurs] = $temps->importerCsv($request->file('fichier_temps')->getRealPath(), $request->user());
+
+        return back()->with('succes', "{$n} ligne(s) de temps importée(s).")->with('erreurs_temps', array_slice($erreurs, 0, 50));
+    }
+}

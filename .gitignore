@@ -1,0 +1,50 @@
+# --- Secrets et environnements ---
+.env
+.env.*
+!.env.example
+/auth.json
+*.key
+!/storage/*.key.example
+
+# --- Données privées : JAMAIS versionnées ---
+/storage/app/private/*
+!/storage/app/private/.gitignore
+# fichiers de données clients (Excel, CSV) et exports
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.ods
+# dumps de base de données
+*.sql
+*.sql.gz
+*.dump
+*.backup
+*.bak
+/dumps/
+# fichiers de mots de passe générés
+*mots-de-passe*.txt
+
+# --- Dépendances et build ---
+/node_modules
+/vendor
+/public/build
+/public/hot
+/public/storage
+
+# --- Divers ---
+*.log
+.DS_Store
+Thumbs.db
+.phpunit.result.cache
+/.phpunit.cache
+/.phpactor.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/storage/pail
+/storage/*.key
+Homestead.json
+Homestead.yaml
