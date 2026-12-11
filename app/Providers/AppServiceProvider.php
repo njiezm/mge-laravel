@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Alerte;
 use App\Models\Dossier;
 use App\Models\User;
 use App\Planification\Contrats\SuggestionProvider;
@@ -69,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
             if (! $user) {
                 return;
             }
-            $view->with('nbAlertesOuvertes', \App\Models\Alerte::query()->ouvertes()->visiblesPar($user)->count());
+            $view->with('nbAlertesOuvertes', Alerte::query()->ouvertes()->visiblesPar($user)->count());
         });
     }
 }

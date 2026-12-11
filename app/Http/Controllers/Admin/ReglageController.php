@@ -7,7 +7,6 @@ use App\Http\Requests\Admin\ReglagesRequest;
 use App\Planification\JoursFeriesMartinique;
 use App\Planification\MoteurPlanification;
 use App\Services\Journal;
-use App\Services\PlanificateurDossier;
 use App\Support\Reglages;
 use App\Temps\TempsProvider;
 use Illuminate\Http\RedirectResponse;

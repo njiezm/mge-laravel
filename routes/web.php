@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AideController;
 use App\Http\Controllers\AlerteController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\CalendrierController;
@@ -8,9 +9,13 @@ use App\Http\Controllers\DossierActionController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\EcheanceController;
 use App\Http\Controllers\KanbanController;
+use App\Http\Controllers\NouveautesController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\RepartitionController;
 use App\Http\Controllers\TableauDeBordController;
+use App\Models\User;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/tableau-de-bord');
@@ -55,6 +60,12 @@ Route::middleware(['auth', 'compte'])->group(function () {
         Route::get('/suggestions', 'suggestions')->name('suggestions');
         Route::post('/alertes', 'alerte')->name('alertes.store');
     });
+
+    // Aide, visite guidée et nouveautés (tous les rôles)
+    Route::get('/aide', [AideController::class, 'index'])->name('aide');
+    Route::get('/aide/guide.pdf', [AideController::class, 'pdf'])->name('aide.pdf');
+    Route::post('/aide/visite-vue', [AideController::class, 'visiteVue'])->name('aide.visite-vue');
+    Route::get('/nouveautes', NouveautesController::class)->name('nouveautes');
 
     // Alertes
     Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');

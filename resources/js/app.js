@@ -97,7 +97,13 @@ document.addEventListener('keydown', (e) => {
 // ── Confirmation des actions sensibles ──────────────────────────────────
 document.addEventListener('submit', (e) => {
     const message = e.target.getAttribute('data-confirmer');
-    if (message && !window.confirm(message)) e.preventDefault();
+    if (message && !window.confirm(message)) { e.preventDefault(); return; }
+    // Traitements longs (import) : empêche le double envoi et montre que ça travaille.
+    const bouton = e.target.querySelector('[data-desactiver-envoi]');
+    if (bouton) {
+        setTimeout(() => { bouton.disabled = true; }, 0);
+        bouton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Traitement en cours…';
+    }
 });
 
 // ── Infobulles ──────────────────────────────────────────────────────────
@@ -107,3 +113,6 @@ document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new boot
 document.querySelectorAll('[data-soumettre-auto]').forEach((el) => {
     el.addEventListener('change', () => el.form?.requestSubmit());
 });
+
+// ── Visite guidée (première connexion ou « Revoir la visite ») ──────────
+import './visite.js';

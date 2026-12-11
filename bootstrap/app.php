@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CompteActifEtMotDePasse;
+use App\Http\Middleware\VerifierRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => \App\Http\Middleware\VerifierRole::class,
-            'compte' => \App\Http\Middleware\CompteActifEtMotDePasse::class,
+            'role' => VerifierRole::class,
+            'compte' => CompteActifEtMotDePasse::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('tableau-de-bord'));

@@ -174,3 +174,74 @@
 .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--mg-accent-doux); color: var(--mg-accent-fort); }
 
 .pagination { --bs-pagination-border-radius: .6rem; margin: 0; }
+
+// Bouton secondaire clair : surface blanche bordée (visible sur le fond « mist »)
+.btn-light {
+    --bs-btn-bg: var(--mg-surface); --bs-btn-border-color: var(--mg-line-forte); --bs-btn-color: var(--mg-ink);
+    --bs-btn-hover-bg: var(--mg-accent-doux); --bs-btn-hover-border-color: var(--mg-accent); --bs-btn-hover-color: var(--mg-accent-fort);
+    --bs-btn-active-bg: var(--mg-accent-doux); --bs-btn-active-border-color: var(--mg-accent); --bs-btn-active-color: var(--mg-accent-fort);
+}
+
+// ── Visite guidée ───────────────────────────────────────────────────────
+.visite {
+    position: fixed; inset: 0; z-index: 1090;
+    &--centre { background: rgba(16, 20, 42, .55); }
+    &__halo {
+        position: fixed; border-radius: .9rem; pointer-events: none;
+        box-shadow: 0 0 0 4px var(--mg-orange), 0 0 0 9999px rgba(16, 20, 42, .55);
+        transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
+    }
+    &__bulle {
+        position: fixed; width: min(360px, calc(100vw - 16px)); padding: 1.1rem 1.2rem 1rem;
+        background: var(--mg-surface); color: var(--mg-ink); border-radius: 1rem;
+        box-shadow: var(--mg-ombre-forte); border: 1px solid var(--mg-line);
+        // Le focus est placé sur la bulle par script : pas de contour, les boutons gardent le leur.
+        &:focus, &:focus-visible { outline: none; }
+    }
+    &__progression {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--mg-muted);
+    }
+    &__points { display: flex; gap: .3rem;
+        i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--mg-line-forte); }
+        i.actif { background: var(--mg-orange); width: 1.1rem; border-radius: .3rem; }
+    }
+    &__titre { font-size: 1.15rem; margin: .55rem 0 .35rem; color: var(--mg-titre); }
+    &__texte { font-size: .92rem; color: var(--mg-muted); margin-bottom: .9rem; }
+    &__actions { display: flex; align-items: center; gap: .5rem; }
+    &__passer { color: var(--mg-muted); }
+}
+@media (prefers-reduced-motion: reduce) { .visite__halo { transition: none; } }
+
+// ── Aide et nouveautés ──────────────────────────────────────────────────
+.point-nouveau {
+    display: inline-block; width: .5rem; height: .5rem; border-radius: 50%;
+    background: var(--mg-orange); box-shadow: 0 0 0 3px rgba(241, 143, 1, .25); margin-left: auto;
+}
+.sidebar__lien:has(.point-nouveau) { position: relative; }
+// Le menu dimensionne ses <i> comme des icônes : on rétablit une vraie pastille ronde.
+.sidebar .sidebar__lien i.point-nouveau { width: .5rem; height: .5rem; flex: 0 0 .5rem; font-size: 0; margin-left: auto; }
+.sidebar-repliee .sidebar__lien .point-nouveau { position: absolute; top: .45rem; right: .55rem; }
+.aide-onglets { gap: .4rem; flex-wrap: wrap;
+    .nav-link { border-radius: 999px; border: 1px solid var(--mg-line); color: var(--mg-muted); font-weight: 600; padding: .4rem .9rem; }
+    .nav-link.active { background: var(--mg-accent); border-color: var(--mg-accent); color: #fff; }
+}
+.aide-geste {
+    ol { padding-left: 1.2rem; margin: 0; }
+    li { margin-bottom: .35rem; }
+    li::marker { color: var(--mg-accent); font-weight: 800; }
+}
+.aide-sommaire a { display: flex; align-items: center; gap: .5rem; padding: .35rem 0; color: var(--mg-ink); }
+.changelog {
+    h2 { font-size: 1.25rem; margin-top: 1.4rem; }
+    h2:first-child { margin-top: 0; }
+    h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mg-muted); margin-top: 1rem; font-family: inherit; font-weight: 800; }
+    ul { padding-left: 1.2rem; }
+    li { margin-bottom: .3rem; }
+}
+.comparatif {
+    td, th { vertical-align: top; }
+    .avant { color: var(--mg-muted); }
+    .avant::before { content: '\F623'; font-family: 'bootstrap-icons'; color: #c8372d; margin-right: .4rem; }
+    .maintenant::before { content: '\F26A'; font-family: 'bootstrap-icons'; color: #2e8b57; margin-right: .4rem; }
+}

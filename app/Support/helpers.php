@@ -13,7 +13,7 @@ if (! function_exists('heures')) {
 
 if (! function_exists('date_fr')) {
     /** Date courte française (11/12/2026), ou tiret si vide. */
-    function date_fr(?\DateTimeInterface $date, string $format = 'd/m/Y'): string
+    function date_fr(?DateTimeInterface $date, string $format = 'd/m/Y'): string
     {
         return $date ? $date->format($format) : '—';
     }

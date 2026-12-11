@@ -149,7 +149,12 @@ enum StatutDossier: string
      */
     public static function depuisAncien(?string $ancien): self
     {
-        $v = mb_strtolower(trim((string) $ancien));
+        $v = trim((string) $ancien);
+        // L'ancienne app écrivait « validé » en Latin-1 (actions.php) : on convertit avant de comparer.
+        if (! mb_check_encoding($v, 'UTF-8')) {
+            $v = mb_convert_encoding($v, 'UTF-8', 'Windows-1252');
+        }
+        $v = mb_strtolower($v);
         $v = strtr($v, ['é' => 'e', 'è' => 'e', 'ê' => 'e', ' ' => '_', '-' => '_']);
 
         return match ($v) {

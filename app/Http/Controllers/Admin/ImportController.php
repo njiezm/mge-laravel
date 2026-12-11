@@ -89,8 +89,13 @@ class ImportController extends Controller
             return redirect()->route('admin.imports.show', $import)->withErrors(['import' => 'L\'import a échoué : '.$e->getMessage()]);
         }
 
-        return redirect()->route('admin.imports.show', $import)
-            ->with('succes', $import->fresh()->statut === 'termine' ? 'Import terminé.' : 'Import lancé : il s\'exécute en arrière-plan.');
+        $import->refresh();
+        $exec = $import->rapport['execution'] ?? null;
+        $message = $import->statut === 'termine' && $exec
+            ? sprintf('Import terminé : %d dossier(s) créé(s), %d mis à jour, %d ligne(s) ignorée(s).', $exec['crees'], $exec['mis_a_jour'], $exec['ignores'])
+            : 'Import lancé : il s\'exécute en arrière-plan, rechargez cette page pour suivre la progression.';
+
+        return redirect()->route('admin.imports.show', $import)->with('succes', $message);
     }
 
     /** Modèle d'import vide (en-têtes seulement). */

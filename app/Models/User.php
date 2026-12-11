@@ -21,6 +21,7 @@ class User extends Authenticatable
     protected $fillable = [
         'nom', 'prenom', 'code', 'email', 'password', 'role', 'actif',
         'doit_changer_mdp', 'temps_travail', 'derniere_connexion_at',
+        'visite_vue_at', 'nouveautes_vues_version',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -34,6 +35,7 @@ class User extends Authenticatable
             'doit_changer_mdp' => 'boolean',
             'temps_travail' => 'integer',
             'derniere_connexion_at' => 'datetime',
+            'visite_vue_at' => 'datetime',
         ];
     }
 
@@ -90,6 +92,18 @@ class User extends Authenticatable
     public function scopeProduction(Builder $q): Builder
     {
         return $q->where('role', '!=', Role::Admin->value);
+    }
+
+    /** Vrai tant que la visite guidée n'a été ni terminée ni passée. */
+    public function doitVoirVisite(): bool
+    {
+        return $this->visite_vue_at === null;
+    }
+
+    /** Vrai si une version plus récente que la dernière consultée est en ligne (point « nouveau »). */
+    public function aDesNouveautes(): bool
+    {
+        return version_compare((string) ($this->nouveautes_vues_version ?? '0'), (string) config('mgp.version'), '<');
     }
 
     public function sendPasswordResetNotification($token): void

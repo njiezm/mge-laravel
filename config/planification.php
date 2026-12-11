@@ -1,5 +1,7 @@
 <?php
 
+use App\Planification\Regles\RegleSuggestionProvider;
+
 return [
     /*
     | Fournisseur de suggestions de la « planification intelligente ».
@@ -10,6 +12,6 @@ return [
     'suggestions' => env('PLANIFICATION_SUGGESTIONS', 'regles'),
 
     'fournisseurs' => [
-        'regles' => App\Planification\Regles\RegleSuggestionProvider::class,
+        'regles' => RegleSuggestionProvider::class,
     ],
 ];

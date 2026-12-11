@@ -85,7 +85,9 @@ final class ParseurDumpMysql
             if ($enChaine) {
                 if ($c === '\\' && $i + 1 < $n) {
                     $suivant = $sql[$i + 1];
-                    $valeur .= match ($suivant) { 'n' => "\n", 'r' => "\r", 't' => "\t", '0' => "\0", default => $suivant };
+                    $valeur .= match ($suivant) {
+                        'n' => "\n", 'r' => "\r", 't' => "\t", '0' => "\0", default => $suivant
+                    };
                     $i += 2;
 
                     continue;

@@ -14,7 +14,7 @@ final class LecteurFichier
 {
     /**
      * @return array{entetes:list<string>,colonnes:array<string,int>,lignes:array<int,list<mixed>>,feuille:string}
-     *               lignes indexées par numéro de ligne du fichier
+     *                                                                                                             lignes indexées par numéro de ligne du fichier
      */
     public static function lire(string $chemin): array
     {

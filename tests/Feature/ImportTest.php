@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Role;
+use App\Models\Dossier;
+use App\Models\Import;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ImportTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function fichier(array $lignes): UploadedFile
+    {
+        $entetes = 'Code dossier;Client;Groupe;Type;Portefeuille;Collaborateur;Chef de mission;Associé;Heures prévues;Date réception;Échéance;Date début;Date fin;Critère';
+        $contenu = "\u{FEFF}".$entetes."\n".implode("\n", $lignes)."\n";
+
+        return UploadedFile::fake()->createWithContent('dossiers.csv', $contenu);
+    }
+
+    public function test_import_avec_lignes_invalides(): void
+    {
+        Storage::fake('local');
+        $admin = $this->utilisateur(Role::Admin);
+        $this->utilisateur(Role::Collaborateur, ['code' => 'COL1']);
+        $this->utilisateur(Role::Chef, ['code' => 'CHE1']);
+
+        $fichier = $this->fichier([
+            'D001;Société Alpha;;Liasse IS;Portefeuille A;COL1;CHE1;;24;06/01/2026;30/04/2026;;;1',
+            'D002;Société Beta;;BNC;Portefeuille B;COL1;;;abc;07/01/2026;30/04/2026;;;2',          // heures non numériques
+            ';Sans code;;;;COL1;;;10;;;;;',                                                          // code manquant
+            'D001;Doublon;;;;COL1;;;10;;;;;',                                                        // code en double
+            'D005;Société Epsilon;;SCI;;COL1;;;8;32/13/2026;;;;',                                    // date invalide
+            'D006;Société Zêta;;SCI;;NOUVEAU;;;12;08/01/2026;15/05/2026;;;',                          // collaborateur inconnu
+        ]);
+
+        $this->actingAs($admin)->post('/admin/imports', ['fichier' => $fichier])->assertRedirect();
+        $import = Import::query()->latest('id')->firstOrFail();
+
+        $this->assertSame('apercu', $import->statut);
+        $this->assertSame(6, $import->total_lignes);
+        $this->assertSame(2, $import->lignes_valides);
+        $this->assertSame(4, $import->lignes_erreurs);
+        $this->assertArrayHasKey('NOUVEAU', $import->rapport['manquants']);
+
+        // Aperçu lisible, aucun dossier encore créé.
+        $this->actingAs($admin)->get("/admin/imports/{$import->id}")->assertOk()->assertSee('Heures prévues non numériques');
+        $this->assertSame(0, Dossier::query()->count());
+
+        // Sans choix pour les comptes manquants : refus explicite.
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer")->assertSessionHasErrors('creer_manquants');
+
+        // Création des manquants sur confirmation.
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer", ['creer_manquants' => 1])->assertRedirect();
+        $import->refresh();
+        $this->assertSame('termine', $import->statut);
+        $this->assertSame(2, $import->rapport['execution']['crees']);
+        $this->assertSame(['D001', 'D006'], Dossier::query()->orderBy('code')->pluck('code')->all());
+
+        $nouveau = User::query()->where('code', 'NOUVEAU')->firstOrFail();
+        $this->assertTrue($nouveau->doit_changer_mdp);
+        $this->assertStringEndsWith('@'.config('mgp.domaine_comptes_import'), $nouveau->email);
+
+        $d1 = Dossier::query()->where('code', 'D001')->firstOrFail();
+        $this->assertSame(2, $d1->affectations()->count());
+        $this->assertNotNull($d1->date_debut);
+        $this->assertGreaterThan(0, $d1->ventilations()->sum('heures'));
+        $this->assertGreaterThan(0, $d1->checklist()->count());
+    }
+
+    public function test_import_par_lots(): void
+    {
+        Storage::fake('local');
+        config(['mgp.import_taille_lot' => 2]);
+        $admin = $this->utilisateur(Role::Admin);
+        $this->utilisateur(Role::Collaborateur, ['code' => 'COL1']);
+
+        $lignes = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $lignes[] = sprintf('L%03d;Client %d;;BNC;;COL1;;;5;0%d/01/2026;30/04/2026;;;', $i, $i, $i);
+        }
+        $this->actingAs($admin)->post('/admin/imports', ['fichier' => $this->fichier($lignes)]);
+        $import = Import::query()->latest('id')->firstOrFail();
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer");
+
+        $import->refresh();
+        $this->assertSame('termine', $import->statut);
+        $this->assertSame(3, $import->rapport['execution']['lots']);
+        $this->assertSame(5, Dossier::query()->count());
+    }
+
+    public function test_seul_l_admin_importe(): void
+    {
+        $chef = $this->utilisateur(Role::Chef);
+        $this->actingAs($chef)->get('/admin/imports')->assertForbidden();
+        $this->actingAs($chef)->get('/admin/imports/modele')->assertForbidden();
+    }
+
+    public function test_modele_vide_telechargeable(): void
+    {
+        $admin = $this->utilisateur(Role::Admin);
+        $reponse = $this->actingAs($admin)->get('/admin/imports/modele');
+        $reponse->assertOk();
+        $this->assertStringContainsString('spreadsheetml', $reponse->headers->get('Content-Type'));
+    }
+}

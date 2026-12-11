@@ -2,6 +2,8 @@
 
 namespace App\Temps;
 
+use App\Import\Entetes;
+use App\Import\Valeurs;
 use App\Models\Dossier;
 use App\Models\TempsRealise;
 use App\Models\User;
@@ -70,7 +72,7 @@ class ServiceTemps
         $premiere = fgets($handle) ?: '';
         $premiere = preg_replace('/^\xEF\xBB\xBF/', '', $premiere);
         $sep = substr_count($premiere, ';') >= substr_count($premiere, ',') ? ';' : ',';
-        $entetes = array_map(fn ($h) => \App\Import\Entetes::normaliser($h), str_getcsv(trim($premiere), $sep));
+        $entetes = array_map(fn ($h) => Entetes::normaliser($h), str_getcsv(trim($premiere), $sep));
         $idx = [
             'dossier' => self::trouver($entetes, ['code_dossier', 'dossier', 'n_dossier', 'ndossier', 'code']),
             'user' => self::trouver($entetes, ['code_collaborateur', 'collaborateur', 'code_utilisateur', 'utilisateur', 'collab']),
@@ -97,7 +99,7 @@ class ServiceTemps
             $code = trim((string) ($row[$idx['dossier']] ?? ''));
             $dossierId = $dossiers[$code] ?? null;
             $heures = (float) str_replace([',', ' '], ['.', ''], (string) ($row[$idx['heures']] ?? ''));
-            $date = \App\Import\Valeurs::date($row[$idx['date']] ?? null);
+            $date = Valeurs::date($row[$idx['date']] ?? null);
             $userCode = $idx['user'] !== null ? trim((string) ($row[$idx['user']] ?? '')) : '';
 
             if (! $dossierId) {

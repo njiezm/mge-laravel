@@ -22,6 +22,7 @@ use App\Support\Reglages;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Jeu de démonstration public : « Cabinet Démo », entièrement fictif.
@@ -110,7 +111,7 @@ class DemoSeeder extends Seeder
         $equipe = ['ADM' => $admin];
 
         foreach (self::EQUIPE as [$code, $prenom, $nom, $role, $temps, $compte]) {
-            $email = $compte ? self::COMPTES[$compte]['email'] : mb_strtolower(\Illuminate\Support\Str::ascii($prenom.'.'.$nom)).'@cabinet-demo.test';
+            $email = $compte ? self::COMPTES[$compte]['email'] : mb_strtolower(Str::ascii($prenom.'.'.$nom)).'@cabinet-demo.test';
             $equipe[$code] = User::query()->updateOrCreate(['email' => $email], [
                 'code' => $code, 'nom' => $nom, 'prenom' => $prenom, 'role' => Role::from($role),
                 'temps_travail' => $temps,
@@ -136,7 +137,7 @@ class DemoSeeder extends Seeder
         $planificateur->reinitialiser();
 
         // Poids de répartition : Bastien (60 %) reçoit trop de dossiers → surcharge détectée.
-        $collabs = ['JRO' => 17, 'MTH' => 17, 'TNG' => 16, 'ICA' => 16, 'BMO' => 18, 'SLI' => 16, 'YFE' => 15];
+        $collabs = ['JRO' => 18, 'MTH' => 17, 'TNG' => 17, 'ICA' => 17, 'BMO' => 18, 'SLI' => 17, 'YFE' => 16];
         $chefs = ['KBE', 'ALA'];
         $types = $reglages->typesDossier();
         $portefeuilles = $reglages->portefeuilles();
@@ -225,9 +226,9 @@ class DemoSeeder extends Seeder
         if ($fin->lt($aujourdhui)) {
             // Période de travail passée.
             return match (true) {
-                $tirage <= 68 => [StatutDossier::LiasseEnvoyee, mt_rand(80, 125) / 100],
-                $tirage <= 80 => [StatutDossier::RevueAssocie, mt_rand(85, 110) / 100],
-                $tirage <= 90 => [StatutDossier::RevueEnCours, mt_rand(75, 120) / 100],
+                $tirage <= 80 => [StatutDossier::LiasseEnvoyee, mt_rand(80, 125) / 100],
+                $tirage <= 88 => [StatutDossier::RevueAssocie, mt_rand(85, 110) / 100],
+                $tirage <= 94 => [StatutDossier::RevueEnCours, mt_rand(75, 120) / 100],
                 default => [StatutDossier::EnRetard, mt_rand(60, 130) / 100],
             };
         }
@@ -235,9 +236,9 @@ class DemoSeeder extends Seeder
             $part = max(0.1, min(1, $debut->diffInDays($aujourdhui) / max(1, $debut->diffInDays($fin) + 1)));
 
             return match (true) {
-                $tirage <= 60 => [StatutDossier::EnCours, $part * mt_rand(70, 140) / 100],
-                $tirage <= 82 => [StatutDossier::RevueEnCours, $part * mt_rand(90, 120) / 100 + 0.2],
-                $tirage <= 90 => [StatutDossier::EnRetard, $part * mt_rand(90, 150) / 100],
+                $tirage <= 62 => [StatutDossier::EnCours, $part * mt_rand(70, 125) / 100],
+                $tirage <= 86 => [StatutDossier::RevueEnCours, $part * mt_rand(90, 115) / 100 + 0.2],
+                $tirage <= 92 => [StatutDossier::EnRetard, $part * mt_rand(90, 140) / 100],
                 default => [StatutDossier::NonTraite, 0.0],
             };
         }

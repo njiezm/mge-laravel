@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4" data-visite="kpi">
     <div class="col-6 col-xl">
         <x-kpi libelle="Dossiers en cours" :valeur="$kpi['en_cours']" icone="bi-play-circle" couleur="indigo"
                :detail="$kpi['total'].' dossier'.($kpi['total'] > 1 ? 's' : '').' au total'" :lien="route('dossiers.index', ['portee' => $u->estEncadrement() ? 'tous' : null])" />
@@ -51,7 +51,7 @@
 
 <div class="row g-3 mb-4">
     <div class="col-lg-4">
-        <section class="carte h-100" aria-labelledby="t-encours">
+        <section class="carte h-100" aria-labelledby="t-encours" data-visite="encours">
             <div class="carte__entete"><h2 id="t-encours"><i class="bi bi-lightning-charge text-warning me-1" aria-hidden="true"></i>Mon dossier en cours</h2></div>
             <div class="carte__corps">
                 @if ($dossierEnCours)
@@ -128,7 +128,7 @@
     <div class="col-lg-7">
         <section class="carte h-100" aria-labelledby="t-alertes">
             <div class="carte__entete">
-                <h2 id="t-alertes">Alertes</h2>
+                <h2 id="t-alertes" data-visite="alertes-tdb">Alertes</h2>
                 <a href="{{ route('alertes.index') }}" class="btn btn-sm btn-light">Tout voir</a>
             </div>
             @if ($alertes->isEmpty())

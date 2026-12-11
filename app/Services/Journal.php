@@ -53,6 +53,7 @@ class Journal
             'utilisateur_reactive' => 'Compte réactivé',
             'mdp_provisoire' => 'Mot de passe provisoire régénéré',
             'reglages' => 'Réglages modifiés',
+            'reprise_mg_expertise' => 'Mise en place MG Expertise',
             'export_planifie' => 'Export planifié',
         ][$action] ?? $action;
     }
