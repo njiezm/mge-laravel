@@ -55,12 +55,12 @@
                 <tbody>
                     @foreach ($dossiers as $d)
                         @php $jours = (int) today()->diffInDays($d->echeance, false); @endphp
-                        <tr>
+                        <tr class="ligne-cliquable" data-href="{{ route('dossiers.show', $d) }}">
                             <td class="num">
                                 <span class="fw-bold {{ $jours < 0 ? 'text-danger' : ($jours <= 7 ? 'text-warning' : '') }}">{{ date_fr($d->echeance) }}</span>
                                 <div class="cellule-secondaire">{{ $jours < 0 ? 'il y a '.abs($jours).' j' : ($jours === 0 ? 'aujourd\'hui' : 'dans '.$jours.' j') }}</div>
                             </td>
-                            <td><a href="{{ route('dossiers.show', $d) }}" class="cellule-principale">{{ $d->code }}</a><div class="cellule-secondaire">{{ $d->client }}</div></td>
+                            <td><a href="{{ route('dossiers.show', $d) }}" class="cellule-principale lien-fiche" title="Ouvrir la fiche du dossier">{{ $d->code }} <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a><div class="cellule-secondaire">{{ $d->client }}</div></td>
                             <td>{{ $d->intervenant(\App\Enums\RoleDossier::Collaborateur)?->nom_complet ?? '—' }}</td>
                             <td><x-badge-statut :statut="$d->statut" /></td>
                             <td class="text-end num">{{ heures($d->heures_prevues) }}</td>

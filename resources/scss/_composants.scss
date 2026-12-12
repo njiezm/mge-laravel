@@ -86,6 +86,17 @@
     .cellule-principale { font-weight: 700; color: var(--mg-titre); }
     .cellule-secondaire { font-size: .78rem; color: var(--mg-muted); }
 }
+// Page publique « Guide du fichier annuel »
+.public-entete { background: #2a3358; }
+.public-entete__produit { color: #f18f01; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+.guide-etapes { padding-left: 1.25rem; margin: 0; }
+.guide-etapes li { margin-bottom: .6rem; }
+.guide-etapes li:last-child { margin-bottom: 0; }
+
+// Lignes de tableau qui ouvrent la fiche du dossier (liste des dossiers, échéances)
+.ligne-cliquable { cursor: pointer; }
+.lien-fiche { color: var(--bs-primary) !important; text-decoration: none; white-space: nowrap; }
+.ligne-cliquable:hover .lien-fiche, .lien-fiche:focus-visible { text-decoration: underline; }
 .table-responsive { border-radius: 0 0 $border-radius-lg $border-radius-lg; }
 
 // ── Barres de progression ───────────────────────────────────────────────

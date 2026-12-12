@@ -92,9 +92,9 @@
                 <tbody>
                     @foreach ($dossiers as $d)
                         @php $retard = $d->estEnRetard(); @endphp
-                        <tr>
+                        <tr class="ligne-cliquable" data-href="{{ route('dossiers.show', $d) }}">
                             <td>
-                                <a href="{{ route('dossiers.show', $d) }}" class="cellule-principale">{{ $d->code }}</a>
+                                <a href="{{ route('dossiers.show', $d) }}" class="cellule-principale lien-fiche" title="Ouvrir la fiche du dossier">{{ $d->code }} <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
                                 <div class="cellule-secondaire text-truncate" style="max-width:300px">{{ $d->client }}@if ($d->portefeuille) · {{ $d->portefeuille }}@endif</div>
                             </td>
                             <td>

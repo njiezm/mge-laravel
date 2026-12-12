@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AideController;
 use App\Http\Controllers\AlerteController;
+use App\Http\Controllers\GuideFichierController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\DossierActionController;
@@ -21,6 +22,11 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/tableau-de-bord');
 
 // Authentification
+// Guide public du fichier Excel annuel (accessible sans connexion).
+Route::get('/guide-fichier-annuel', GuideFichierController::class)->name('guide-fichier');
+Route::get('/guide-fichier-annuel/modele.xlsx', [GuideFichierController::class, 'modele'])->name('guide-fichier.modele');
+Route::get('/guide-fichier-annuel/exemple.xlsx', [GuideFichierController::class, 'exemple'])->name('guide-fichier.exemple');
+
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', [Auth\ConnexionController::class, 'create'])->name('login');
     Route::post('/connexion', [Auth\ConnexionController::class, 'store'])->middleware('throttle:connexion')->name('login.store');

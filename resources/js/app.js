@@ -110,6 +110,15 @@ document.addEventListener('submit', (e) => {
 document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
 
 // ── Sélecteurs qui soumettent automatiquement leur formulaire ───────────
+// ── Lignes cliquables : toute la ligne ouvre la fiche (sauf clic sur un lien, bouton ou champ) ──
+document.addEventListener('click', (e) => {
+    const ligne = e.target.closest('tr[data-href]');
+    if (!ligne || e.target.closest('a, button, input, select, textarea, label')) return;
+    if (window.getSelection && String(window.getSelection()).length > 0) return; // l'utilisateur sélectionne du texte
+    if (e.ctrlKey || e.metaKey || e.button === 1) window.open(ligne.dataset.href, '_blank');
+    else window.location.href = ligne.dataset.href;
+});
+
 document.querySelectorAll('[data-soumettre-auto]').forEach((el) => {
     el.addEventListener('change', () => el.form?.requestSubmit());
 });

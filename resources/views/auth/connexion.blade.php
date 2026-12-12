@@ -24,4 +24,5 @@
         <button class="btn btn-primary w-100 py-2">Se connecter <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
     </form>
     <p class="small text-muted mt-4 mb-0"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Après plusieurs essais infructueux, la connexion est bloquée une minute.</p>
+    <p class="small mt-2 mb-0"><a href="{{ route('guide-fichier') }}"><i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Guide du fichier Excel annuel</a></p>
 @endsection

@@ -3,7 +3,7 @@
 @section('contenu')
 <div class="page-entete">
     <div><div class="page-entete__sur">Administration</div><h1>Import des dossiers</h1><p class="page-entete__intro">Fichier Excel (.xlsx, .xls) ou CSV. Le fichier est d'abord analysé ligne par ligne ; rien n'est enregistré avant votre confirmation.</p></div>
-    <div class="page-entete__actions"><a href="{{ route('admin.imports.modele') }}" class="btn btn-light"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Modèle vide</a></div>
+    <div class="page-entete__actions"><a href="{{ route('guide-fichier') }}" class="btn btn-light" target="_blank" rel="noopener"><i class="bi bi-question-circle" aria-hidden="true"></i>Guide du fichier</a><a href="{{ route('admin.imports.modele') }}" class="btn btn-light"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Modèle vide</a></div>
 </div>
 
 <div class="row g-3 mb-3">

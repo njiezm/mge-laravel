@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ImportRequest;
 use App\Import\AnalyseurImport;
-use App\Import\Entetes;
+use App\Import\ModeleClasseur;
 use App\Jobs\ImportDossiersJob;
 use App\Models\Import;
 use App\Temps\ServiceTemps;
@@ -14,9 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -101,20 +98,7 @@ class ImportController extends Controller
     /** Modèle d'import vide (en-têtes seulement). */
     public function modele(): StreamedResponse
     {
-        $classeur = new Spreadsheet;
-        $feuille = $classeur->getActiveSheet()->setTitle('Dossiers');
-        $feuille->fromArray(array_values(Entetes::MODELE), null, 'A1');
-        $derniere = $feuille->getHighestColumn();
-        $feuille->getStyle("A1:{$derniere}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-        $feuille->getStyle("A1:{$derniere}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('2A3358');
-        foreach (range(1, count(Entetes::MODELE)) as $i) {
-            $feuille->getColumnDimensionByColumn($i)->setWidth(18);
-        }
-        $feuille->freezePane('A2');
-
-        return response()->streamDownload(function () use ($classeur) {
-            (new Xlsx($classeur))->save('php://output');
-        }, 'mg-planner-modele-import.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        return ModeleClasseur::telecharger();
     }
 
     /** Import CSV des temps réels. */
