@@ -28,7 +28,7 @@
 # --- Dépendances et build ---
 /node_modules
 /vendor
-/public/build
+# /public/build est versionné : le serveur (o2switch) n’a pas besoin de Node, relancer « npm run build » avant chaque commit qui touche au CSS/JS
 /public/hot
 /public/storage
 
