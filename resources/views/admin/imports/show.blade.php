@@ -39,12 +39,63 @@
         </div>
     </section>
 @endif
-@if (in_array($import->statut, ['en_attente', 'en_cours'], true))
-    <div class="alert alert-info" role="status">
-        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Import en cours
-        @if (! empty($r['progression'])) : lot {{ $r['progression']['lot'] }} sur {{ $r['progression']['lots'] }}, {{ $r['progression']['lignes'] }} ligne(s) traitée(s)@endif.
-        Rechargez la page pour suivre l'avancement.
-    </div>
+@if ($import->estEnCours())
+    @php $etat = $import->etat(); @endphp
+    <section class="carte mb-3" id="suivi-import" data-url="{{ route('admin.imports.progression', $import) }}">
+        <div class="carte__corps">
+            <div class="d-flex align-items-center gap-2 mb-2" role="status" aria-live="polite">
+                <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                <strong data-suivi="titre">{{ $etat['statut'] === 'en_attente' ? 'Import en attente de traitement' : 'Import en cours' }}</strong>
+                <span class="text-muted small ms-auto" data-suivi="detail">
+                    @if ($etat['lots']) Lot {{ $etat['lot'] }} sur {{ $etat['lots'] }} · {{ $etat['lignes'] }} / {{ $etat['total'] }} ligne(s) @endif
+                </span>
+            </div>
+            <div class="progress" style="height:10px" role="progressbar" aria-label="Avancement de l'import" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $etat['pourcentage'] }}">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" data-suivi="barre" style="width: {{ $etat['lots'] ? $etat['pourcentage'] : 100 }}%"></div>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Cette page se met à jour seule ; le rapport s'affiche à la fin.</p>
+            <div class="alert alert-warning mt-3 mb-0" data-suivi="bloque" @if (! $etat['bloque']) hidden @endif>
+                <p class="mb-2"><strong>L'import n'avance pas.</strong>
+                    Il attend un traitement en arrière-plan que rien n'exécute sur le serveur, ou il a été coupé en route.
+                    « Lancer maintenant » le traite tout de suite, sur cette page (les dossiers déjà importés sont mis à jour, pas dupliqués).</p>
+                @if (config('queue.default') !== 'sync')
+                    <p class="small mb-2">Pour que les prochains imports se fassent directement : <code>QUEUE_CONNECTION=sync</code> dans le <code>.env</code> du serveur, puis <code>php artisan config:cache</code>.</p>
+                @endif
+                <form method="post" action="{{ route('admin.imports.relancer', $import) }}" class="m-0">@csrf
+                    <button class="btn btn-warning btn-sm" data-desactiver-envoi><i class="bi bi-play-fill" aria-hidden="true"></i>Lancer maintenant</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    @push('scripts')
+    <script>
+        (function () {
+            var bloc = document.getElementById('suivi-import');
+            if (!bloc) return;
+            var champ = function (nom) { return bloc.querySelector('[data-suivi="' + nom + '"]'); };
+            var arrete = false;
+            // « Lancer maintenant » envoyé : on laisse la requête finir sans recharger la page.
+            bloc.addEventListener('submit', function () { arrete = true; });
+            function suivre() {
+                if (arrete) return;
+                fetch(bloc.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (e) {
+                        if (!e) return setTimeout(suivre, 5000);
+                        if (!e.en_cours) { location.reload(); return; }
+                        champ('titre').textContent = e.statut === 'en_attente' ? 'Import en attente de traitement' : 'Import en cours';
+                        champ('detail').textContent = e.lots ? 'Lot ' + e.lot + ' sur ' + e.lots + ' · ' + e.lignes + ' / ' + e.total + ' ligne(s)' : '';
+                        champ('barre').style.width = (e.lots ? e.pourcentage : 100) + '%';
+                        champ('barre').parentElement.setAttribute('aria-valuenow', e.pourcentage);
+                        champ('bloque').hidden = !e.bloque;
+                        setTimeout(suivre, 2000);
+                    })
+                    .catch(function () { setTimeout(suivre, 5000); });
+            }
+            setTimeout(suivre, 2000);
+        })();
+    </script>
+    @endpush
 @endif
 @if (! empty($r['echec']))
     <div class="alert alert-danger">L'import a échoué : {{ $r['echec'] }}</div>

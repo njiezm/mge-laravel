@@ -9,6 +9,7 @@ use App\Import\ModeleClasseur;
 use App\Jobs\ImportDossiersJob;
 use App\Models\Import;
 use App\Temps\ServiceTemps;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,6 +62,39 @@ class ImportController extends Controller
     public function show(Import $import): View
     {
         return view('admin.imports.show', ['import' => $import, 'r' => $import->rapport ?? []]);
+    }
+
+    /** Avancement de l'import, interrogé par l'écran toutes les deux secondes. */
+    public function progression(Import $import): JsonResponse
+    {
+        return response()->json($import->etat());
+    }
+
+    /**
+     * Import bloqué (laissé en file d'attente sans worker, ou coupé en route) :
+     * exécuté tout de suite, dans la requête. Les lots déjà traités sont mis à jour, pas dupliqués.
+     */
+    public function relancer(Import $import): RedirectResponse
+    {
+        if (! $import->sembleBloque()) {
+            return back()->withErrors(['import' => 'Cet import n\'est pas bloqué.']);
+        }
+        $import->update(['statut' => 'en_attente']);
+        // Exécuté ici même, sans passer par la file d'attente (o2switch n'a pas de worker).
+        $job = new ImportDossiersJob($import->id);
+        try {
+            app()->call([$job, 'handle']);
+        } catch (\Throwable $e) {
+            report($e);
+            $job->failed($e);
+
+            return redirect()->route('admin.imports.show', $import)->withErrors(['import' => 'L\'import a échoué : '.$e->getMessage()]);
+        }
+        $exec = $import->refresh()->rapport['execution'] ?? null;
+
+        return redirect()->route('admin.imports.show', $import)->with('succes', $exec
+            ? sprintf('Import terminé : %d dossier(s) créé(s), %d mis à jour, %d ligne(s) ignorée(s).', $exec['crees'], $exec['mis_a_jour'], $exec['ignores'])
+            : 'Import relancé.');
     }
 
     public function confirmer(Request $request, Import $import): RedirectResponse

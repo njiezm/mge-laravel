@@ -3,7 +3,7 @@
 return [
     // Version affichée dans l'application et comparée à users.nouveautes_vues_version
     // pour le point « nouveau » du menu. À tenir alignée avec CHANGELOG.md.
-    'version' => '1.1.0',
+    'version' => '1.1.1',
 
     // Domaine des adresses provisoires des comptes créés à l'import (à corriger ensuite par l'admin).
     'domaine_comptes_import' => env('MGP_DOMAINE_COMPTES_IMPORT', 'a-completer.invalid'),

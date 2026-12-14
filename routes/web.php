@@ -105,6 +105,8 @@ Route::middleware(['auth', 'compte'])->group(function () {
         Route::post('/imports', [Admin\ImportController::class, 'store'])->name('imports.store');
         Route::get('/imports/modele', [Admin\ImportController::class, 'modele'])->name('imports.modele');
         Route::get('/imports/{import}', [Admin\ImportController::class, 'show'])->name('imports.show');
+        Route::get('/imports/{import}/progression', [Admin\ImportController::class, 'progression'])->name('imports.progression');
+        Route::post('/imports/{import}/relancer', [Admin\ImportController::class, 'relancer'])->name('imports.relancer');
         Route::post('/imports/{import}/confirmer', [Admin\ImportController::class, 'confirmer'])->name('imports.confirmer');
         Route::post('/imports-temps', [Admin\ImportController::class, 'temps'])->name('imports.temps');
 

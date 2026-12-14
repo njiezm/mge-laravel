@@ -8,6 +8,7 @@ use App\Models\Import;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -92,6 +93,44 @@ class ImportTest extends TestCase
         $this->assertSame('termine', $import->statut);
         $this->assertSame(3, $import->rapport['execution']['lots']);
         $this->assertSame(5, Dossier::query()->count());
+    }
+
+    public function test_un_import_laisse_en_file_d_attente_se_voit_et_se_lance_depuis_l_ecran(): void
+    {
+        Storage::fake('local');
+        Queue::fake(); // comme un serveur sans worker : le job reste dans la file
+        $admin = $this->utilisateur(Role::Admin);
+        $this->utilisateur(Role::Collaborateur, ['code' => 'COL1']);
+        $lignes = [];
+        for ($i = 1; $i <= 3; $i++) {
+            $lignes[] = sprintf('L%03d;Client %d;;BNC;;COL1;;;5;0%d/01/2026;30/04/2026;;;', $i, $i, $i);
+        }
+        $this->actingAs($admin)->post('/admin/imports', ['fichier' => $this->fichier($lignes)]);
+        $import = Import::query()->latest('id')->firstOrFail();
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer");
+
+        $this->actingAs($admin)->getJson("/admin/imports/{$import->id}/progression")
+            ->assertOk()->assertJson(['statut' => 'en_attente', 'en_cours' => true, 'bloque' => false, 'total' => 3]);
+        $page = $this->actingAs($admin)->get("/admin/imports/{$import->id}")->assertSee('Import en attente de traitement');
+        $this->assertMatchesRegularExpression('/data-suivi="bloque"\s+hidden/', $page->getContent());
+        // Pas encore bloqué : « Lancer maintenant » est refusé.
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/relancer")->assertSessionHasErrors('import');
+
+        $this->travel(2)->minutes();
+        $this->actingAs($admin)->getJson("/admin/imports/{$import->id}/progression")->assertJson(['bloque' => true]);
+        $this->actingAs($admin)->get("/admin/imports/{$import->id}")->assertSee('L\'import n\'avance pas.', false);
+
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/relancer")->assertSessionHas('succes');
+        $this->assertSame('termine', $import->refresh()->statut);
+        $this->assertSame(3, Dossier::query()->count());
+        $this->actingAs($admin)->getJson("/admin/imports/{$import->id}/progression")->assertJson(['en_cours' => false]);
+    }
+
+    public function test_sans_queue_connection_l_import_se_fait_dans_la_requete(): void
+    {
+        $config = require base_path('config/queue.php');
+        $this->assertSame(env('QUEUE_CONNECTION', 'sync'), $config['default']);
+        $this->assertStringContainsString("env('QUEUE_CONNECTION', 'sync')", file_get_contents(base_path('config/queue.php')));
     }
 
     public function test_seul_l_admin_importe(): void

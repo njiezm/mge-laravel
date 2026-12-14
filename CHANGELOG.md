@@ -3,6 +3,16 @@
 Toutes les évolutions notables de MG Planner sont notées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [gestion sémantique](https://semver.org/lang/fr/).
 
+## [1.1.1] - 2026-12-14
+
+### Corrigé
+
+- Un import laissé en file d'attente sans rien pour l'exécuter (serveur sans worker) restait « en cours » sans fin. MG Planner exécute désormais l'import directement si la file d'attente n'est pas configurée, signale un import qui n'avance plus et propose « Lancer maintenant ».
+
+### Modifié
+
+- L'écran d'un import en cours affiche une barre d'avancement (lot, lignes traitées) qui se met à jour seule, puis le rapport dès la fin, sans recharger la page.
+
 ## [1.1.0] - 2026-12-14
 
 ### Ajouté

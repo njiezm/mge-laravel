@@ -13,7 +13,9 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    // MG Planner : sync si QUEUE_CONNECTION manque (l'import s'exécute dans la requête).
+    // « database » sans worker laisserait les imports en attente pour toujours.
+    'default' => env('QUEUE_CONNECTION', 'sync'),
 
     /*
     |--------------------------------------------------------------------------
