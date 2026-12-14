@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/tableau-de-bord');
 
+// Application installable : page affichée par le service worker (public/sw.js) quand le réseau manque.
+Route::view('/hors-ligne', 'hors-ligne')->name('hors-ligne');
+
 // Authentification
 // Guide public du fichier Excel annuel (accessible sans connexion).
 Route::get('/guide-fichier-annuel', GuideFichierController::class)->name('guide-fichier');

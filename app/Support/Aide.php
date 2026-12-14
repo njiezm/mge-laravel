@@ -183,6 +183,7 @@ class Aide
             ['q' => 'Les jours fériés de la Martinique sont-ils pris en compte ?', 'r' => 'Oui : 22 mai, 21 juillet, lundi de Pâques, Ascension, Pentecôte et les fériés nationaux sont exclus des jours ouvrés, de la ventilation et du calcul de charge.'],
             ['q' => 'Comment sont récupérés mes temps passés ?', 'r' => 'Par saisie dans la fiche dossier, ou par import CSV fait par l\'admin. La connexion directe à Suite Expert n\'est pas encore active.'],
             ['q' => 'Que veut dire « planification intelligente » ?', 'r' => 'MG Planner applique des règles claires : jours ouvrés, capacité de chacun, échéances, rythme réel de la campagne. Il signale les risques et propose des réaffectations, sans rien décider à votre place.'],
+            ['q' => 'Puis-je installer MG Planner sur mon téléphone ou mon ordinateur ?', 'r' => 'Oui. Sur Android, Chrome ou Edge : menu de votre profil puis « Installer l\'application » (ou « Installer » dans le menu du navigateur). Sur iPhone et iPad : dans Safari, bouton Partager puis « Sur l\'écran d\'accueil ». MG Planner s\'ouvre alors en plein écran, comme une application. Il a toujours besoin du réseau : aucun dossier n\'est gardé sur l\'appareil.'],
             ['q' => 'Comment passer en mode sombre ?', 'r' => 'Bouton lune en haut à droite. Le choix est gardé sur cet appareil.'],
             ['q' => 'Comment revoir la visite guidée ?', 'r' => 'Menu de votre profil (en haut à droite) puis « Revoir la visite », ou bouton du même nom en haut de cette page.'],
         ];

@@ -7,6 +7,10 @@
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/brand/favicon-180.png') }}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MG Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
     // Thème avant affichage (évite le flash) : choix enregistré, sinon préférence système.
     (function (h) {

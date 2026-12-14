@@ -14,11 +14,12 @@ Laravel 12 · PHP 8.3 · PostgreSQL · Blade · Bootstrap 5.3 (thème maison aux
 4. [Structure du code](#structure-du-code)
 5. [Planification](#planification)
 6. [File d'attente, tâches planifiées et e-mails](#file-dattente-tâches-planifiées-et-e-mails)
-7. [Mise en production](#mise-en-production)
-8. [Reprise des données de l'ancienne app](#reprise-des-données-de-lancienne-app)
-9. [Ce qui change par rapport à l'ancienne version](#ce-qui-change-par-rapport-à-lancienne-version)
-10. [Tests](#tests)
-11. [Ce qui ne doit jamais être versionné](#ce-qui-ne-doit-jamais-être-versionné)
+7. [Application installable (PWA)](#application-installable-pwa)
+8. [Mise en production](#mise-en-production)
+9. [Reprise des données de l'ancienne app](#reprise-des-données-de-lancienne-app)
+10. [Ce qui change par rapport à l'ancienne version](#ce-qui-change-par-rapport-à-lancienne-version)
+11. [Tests](#tests)
+12. [Ce qui ne doit jamais être versionné](#ce-qui-ne-doit-jamais-être-versionné)
 
 ## Installation locale
 
@@ -135,6 +136,17 @@ L'analyse tourne deux fois par jour (06:30 et 13:00) et à la demande (Administr
   * * * * * cd /chemin/vers/mg-planner && php artisan schedule:run >> /dev/null 2>&1
   ```
 - **E-mails** (mot de passe oublié, exports programmés) : renseigner `MAIL_*` dans `.env`. En local, `MAIL_MAILER=log` écrit les e-mails dans `storage/logs`.
+
+## Application installable (PWA)
+
+MG Planner s'installe comme une application (Chrome, Edge, Android ; sur iPhone, Safari puis « Sur l'écran d'accueil ») :
+
+- `public/manifest.webmanifest` : nom, couleurs de la charte, icônes `public/images/pwa` (tirées de `images/brand/favicon-512.png` ; les versions « maskable » réduisent le monogramme pour la zone de sécurité d'Android) et raccourcis Mon planning, Dossiers, Calendrier, Alertes ;
+- `public/sw.js` : le service worker, enregistré par `resources/js/app.js`. Il garde **seulement** les fichiers de l'interface (`/build/assets`, servis du cache car leur nom porte une empreinte ; images et manifeste, rafraîchis en arrière-plan) et la page `/hors-ligne`, affichée quand le réseau manque. **Les pages ne sont jamais gardées** : elles contiennent les dossiers des clients, et un appareil peut être partagé ;
+- le menu du profil affiche « Installer l'application » quand le navigateur le propose (`beforeinstallprompt`), et la FAQ de l'aide explique la marche à suivre sur iPhone ;
+- `public/.htaccess` sert le manifeste en `application/manifest+json` et le service worker sans cache HTTP.
+
+Un service worker exige HTTPS : sur `http://mg-planner.test`, le site marche sans lui (ou activer le SSL de Laragon). Changer `VERSION` dans `sw.js` quand la liste `PRECHARGE` change, pour effacer l'ancien cache.
 
 ## Mise en production
 

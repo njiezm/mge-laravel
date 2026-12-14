@@ -123,5 +123,32 @@ document.querySelectorAll('[data-soumettre-auto]').forEach((el) => {
     el.addEventListener('change', () => el.form?.requestSubmit());
 });
 
+// ── Application installable (PWA) ───────────────────────────────────────
+// Le service worker exige HTTPS (ou localhost) : sur http://mg-planner.test, le site marche sans lui.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* le site reste utilisable sans */ });
+    });
+}
+// « Installer l'application » n'apparaît dans le menu du profil que si le navigateur le propose (Chrome, Edge, Android).
+let invitationInstallation = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    invitationInstallation = e;
+    document.querySelectorAll('[data-installer]').forEach((el) => { el.hidden = false; });
+});
+window.addEventListener('appinstalled', () => {
+    invitationInstallation = null;
+    document.querySelectorAll('[data-installer]').forEach((el) => { el.hidden = true; });
+    notifier('MG Planner est installé sur cet appareil.');
+});
+document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-action="installer"]') || !invitationInstallation) return;
+    invitationInstallation.prompt();
+    await invitationInstallation.userChoice.catch(() => null);
+    invitationInstallation = null;
+    document.querySelectorAll('[data-installer]').forEach((el) => { el.hidden = true; });
+});
+
 // ── Visite guidée (première connexion ou « Revoir la visite ») ──────────
 import './visite.js';

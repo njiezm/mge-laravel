@@ -1,0 +1,27 @@
+{
+    "id": "/tableau-de-bord",
+    "name": "MG Planner",
+    "short_name": "MG Planner",
+    "description": "Planification des dossiers du cabinet MG Expertise",
+    "lang": "fr",
+    "dir": "ltr",
+    "start_url": "/tableau-de-bord",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#2a3358",
+    "theme_color": "#2a3358",
+    "categories": ["business", "productivity"],
+    "icons": [
+        { "src": "/images/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/images/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/images/pwa/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "/images/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Mon planning", "short_name": "Planning", "url": "/mon-planning", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Dossiers", "short_name": "Dossiers", "url": "/dossiers", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Calendrier", "short_name": "Calendrier", "url": "/calendrier", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Alertes", "short_name": "Alertes", "url": "/alertes", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

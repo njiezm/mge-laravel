@@ -3,6 +3,17 @@
 Toutes les évolutions notables de MG Planner sont notées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [gestion sémantique](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-14
+
+### Ajouté
+
+- MG Planner s'installe comme une application sur téléphone, tablette et ordinateur : icône sur l'écran d'accueil, ouverture en plein écran, raccourcis Mon planning, Dossiers, Calendrier et Alertes. Bouton « Installer l'application » dans le menu du profil quand le navigateur le propose ; marche à suivre sur iPhone dans l'aide.
+- Sans réseau, une page « Vous êtes hors ligne » remplace l'erreur du navigateur et se recharge seule au retour de la connexion.
+
+### Sécurité
+
+- Aucune page ni aucun dossier n'est gardé sur l'appareil : seuls les fichiers de l'interface (styles, scripts, polices, images) le sont.
+
 ## [1.0.0] - 2026-12-11
 
 Première version de MG Planner, qui remplace l'ancienne application de planification du cabinet.

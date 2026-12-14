@@ -109,6 +109,7 @@
                         <li><a class="dropdown-item" href="{{ route('aide') }}"><i class="bi bi-life-preserver me-2" aria-hidden="true"></i>Aide et tutoriel</a></li>
                         <li><a class="dropdown-item" href="{{ route('tableau-de-bord', ['visite' => 1]) }}"><i class="bi bi-signpost-split me-2" aria-hidden="true"></i>Revoir la visite</a></li>
                         <li><a class="dropdown-item d-flex align-items-center" href="{{ route('nouveautes') }}"><i class="bi bi-megaphone me-2" aria-hidden="true"></i>Nouveautés @if ($aDesNouveautes)<span class="badge rounded-pill text-bg-warning ms-2">nouveau</span>@endif</a></li>
+                        <li data-installer hidden><button type="button" class="dropdown-item" data-action="installer"><i class="bi bi-download me-2" aria-hidden="true"></i>Installer l'application</button></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ route('premiere-connexion') }}"><i class="bi bi-key me-2" aria-hidden="true"></i>Changer mon mot de passe</a></li>
                         <li>
