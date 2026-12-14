@@ -1,0 +1,70 @@
+{
+  "_source": "Généré depuis mge-laravel/database/seeders/UtilisateurSeeder.php : noms, e-mails et rôles seulement (aucun mot de passe). Fichier privé, ne pas versionner.",
+  "cabinet_nom": "MG Expertise",
+  "reglages": {
+    "saison_debut_mm_jj": "01-10",
+    "saison_fin_mm_jj": "05-15",
+    "part_chef": 0.2,
+    "part_associe": 0.1,
+    "heures_par_jour": 7,
+    "types_dossier": [
+      "Liasse IS",
+      "Liasse BIC/IR",
+      "BNC",
+      "SCI",
+      "Association",
+      "Révision"
+    ],
+    "portefeuilles": []
+  },
+  "comptes": [
+    {
+      "code": "ADMIN01",
+      "nom": "Admin",
+      "prenom": "MG",
+      "email": "admin@mgexp.local",
+      "role": "admin",
+      "actif": true
+    },
+    {
+      "code": "ASSOCIE01",
+      "nom": "Leroux",
+      "prenom": "Sophie",
+      "email": "associe@mgexp.local",
+      "role": "associe",
+      "actif": true
+    },
+    {
+      "code": "COLLAB01",
+      "nom": "Dupont",
+      "prenom": "Alice",
+      "email": "alice@mgexp.local",
+      "role": "Collaborateur",
+      "actif": true
+    },
+    {
+      "code": "COLLAB02",
+      "nom": "Martin",
+      "prenom": "Bruno",
+      "email": "bruno@mgexp.local",
+      "role": "Collaborateur",
+      "actif": true
+    },
+    {
+      "code": "COLLAB03",
+      "nom": "Bernard",
+      "prenom": "Claire",
+      "email": "claire@mgexp.local",
+      "role": "Chef de mission",
+      "actif": true
+    },
+    {
+      "code": "COLLAB04",
+      "nom": "Petit",
+      "prenom": "David",
+      "email": "david@mgexp.local",
+      "role": "Collaborateur",
+      "actif": true
+    }
+  ]
+}
