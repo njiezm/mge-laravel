@@ -71,8 +71,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Import bloqué (laissé en file d'attente sans worker, ou coupé en route) :
-     * exécuté tout de suite, dans la requête. Les lots déjà traités sont mis à jour, pas dupliqués.
+     * Import bloqué (laissé en file d'attente par une version précédente, ou coupé en route) :
+     * exécuté tout de suite. Les lots déjà traités sont mis à jour, pas dupliqués.
      */
     public function relancer(Import $import): RedirectResponse
     {
@@ -80,21 +80,8 @@ class ImportController extends Controller
             return back()->withErrors(['import' => 'Cet import n\'est pas bloqué.']);
         }
         $import->update(['statut' => 'en_attente']);
-        // Exécuté ici même, sans passer par la file d'attente (o2switch n'a pas de worker).
-        $job = new ImportDossiersJob($import->id);
-        try {
-            app()->call([$job, 'handle']);
-        } catch (\Throwable $e) {
-            report($e);
-            $job->failed($e);
 
-            return redirect()->route('admin.imports.show', $import)->withErrors(['import' => 'L\'import a échoué : '.$e->getMessage()]);
-        }
-        $exec = $import->refresh()->rapport['execution'] ?? null;
-
-        return redirect()->route('admin.imports.show', $import)->with('succes', $exec
-            ? sprintf('Import terminé : %d dossier(s) créé(s), %d mis à jour, %d ligne(s) ignorée(s).', $exec['crees'], $exec['mis_a_jour'], $exec['ignores'])
-            : 'Import relancé.');
+        return $this->executerMaintenant($import);
     }
 
     public function confirmer(Request $request, Import $import): RedirectResponse
@@ -112,21 +99,30 @@ class ImportController extends Controller
         }
 
         $import->update(['statut' => 'en_attente', 'options' => ['creer_manquants' => $creer]]);
+
+        return $this->executerMaintenant($import);
+    }
+
+    /**
+     * Exécute l'import dans la requête, quel que soit QUEUE_CONNECTION : sur o2switch,
+     * aucun worker ne viderait la file d'attente (514 dossiers ≈ 15 s).
+     */
+    private function executerMaintenant(Import $import): RedirectResponse
+    {
+        $job = new ImportDossiersJob($import->id);
         try {
-            ImportDossiersJob::dispatch($import->id);
+            app()->call([$job, 'handle']);
         } catch (\Throwable $e) {
             report($e);
+            $job->failed($e);
 
             return redirect()->route('admin.imports.show', $import)->withErrors(['import' => 'L\'import a échoué : '.$e->getMessage()]);
         }
+        $exec = $import->refresh()->rapport['execution'] ?? null;
 
-        $import->refresh();
-        $exec = $import->rapport['execution'] ?? null;
-        $message = $import->statut === 'termine' && $exec
+        return redirect()->route('admin.imports.show', $import)->with('succes', $exec
             ? sprintf('Import terminé : %d dossier(s) créé(s), %d mis à jour, %d ligne(s) ignorée(s).', $exec['crees'], $exec['mis_a_jour'], $exec['ignores'])
-            : 'Import lancé : il s\'exécute en arrière-plan, rechargez cette page pour suivre la progression.';
-
-        return redirect()->route('admin.imports.show', $import)->with('succes', $message);
+            : 'Import lancé.');
     }
 
     /** Modèle d'import vide (en-têtes seulement). */

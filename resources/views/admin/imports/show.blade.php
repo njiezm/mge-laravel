@@ -56,11 +56,8 @@
             <p class="small text-muted mt-2 mb-0">Cette page se met à jour seule ; le rapport s'affiche à la fin.</p>
             <div class="alert alert-warning mt-3 mb-0" data-suivi="bloque" @if (! $etat['bloque']) hidden @endif>
                 <p class="mb-2"><strong>L'import n'avance pas.</strong>
-                    Il attend un traitement en arrière-plan que rien n'exécute sur le serveur, ou il a été coupé en route.
+                    Il a été mis en file d'attente par une version précédente de MG Planner, ou coupé en route.
                     « Lancer maintenant » le traite tout de suite, sur cette page (les dossiers déjà importés sont mis à jour, pas dupliqués).</p>
-                @if (config('queue.default') !== 'sync')
-                    <p class="small mb-2">Pour que les prochains imports se fassent directement : <code>QUEUE_CONNECTION=sync</code> dans le <code>.env</code> du serveur, puis <code>php artisan config:cache</code>.</p>
-                @endif
                 <form method="post" action="{{ route('admin.imports.relancer', $import) }}" class="m-0">@csrf
                     <button class="btn btn-warning btn-sm" data-desactiver-envoi><i class="bi bi-play-fill" aria-hidden="true"></i>Lancer maintenant</button>
                 </form>
@@ -123,7 +120,6 @@
             @php
                 $tailleLot = (int) config('mgp.import_taille_lot');
                 $grosFichier = $import->lignes_valides > (int) config('mgp.import_seuil_gros_fichier');
-                $sync = config('queue.default') === 'sync';
             @endphp
             @if ($grosFichier)
                 <div class="alert alert-warning d-flex gap-2" role="status">
@@ -131,11 +127,7 @@
                     <div>
                         <strong>Gros fichier : {{ $import->lignes_valides }} lignes.</strong>
                         Elles seront traitées par lots de {{ $tailleLot }} ({{ (int) ceil($import->lignes_valides / max(1, $tailleLot)) }} lots).
-                        @if ($sync)
-                            L'écran peut mettre plusieurs minutes à répondre : ne fermez pas la page et ne cliquez pas deux fois. Si le serveur coupe la requête, les lots déjà traités sont conservés ; relancez le même fichier pour terminer (les dossiers existants sont mis à jour, pas dupliqués).
-                        @else
-                            Le traitement se fait en arrière-plan : revenez sur cette page pour suivre la progression.
-                        @endif
+                        L'écran peut mettre plusieurs minutes à répondre : ne fermez pas la page et ne cliquez pas deux fois. Si le serveur coupe la requête, les lots déjà traités sont conservés ; « Lancer maintenant » termine le travail (les dossiers existants sont mis à jour, pas dupliqués).
                     </div>
                 </div>
             @endif

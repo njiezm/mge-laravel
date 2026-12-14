@@ -131,7 +131,8 @@ L'analyse tourne deux fois par jour (06:30 et 13:00) et à la demande (Administr
 
 - **File d'attente : `QUEUE_CONNECTION=sync` par défaut (et si la variable manque, `config/queue.php`).** C'est le réglage à garder sur o2switch, qui n'a pas de worker. Pas de worker à faire tourner : l'import s'exécute dans la requête, par lots de 200 lignes (une transaction par lot, `config/mgp.php`). Au-delà de 1 500 lignes, l'écran prévient que le traitement peut prendre quelques minutes. Si la requête est coupée, les lots déjà traités restent enregistrés ; relancer le même fichier termine le travail (les dossiers sont mis à jour par code, jamais dupliqués).
 - **Option** : `QUEUE_CONNECTION=database` + un worker permanent (`php artisan queue:work --tries=1 --timeout=600`, via Supervisor ou systemd). L'import passe alors en arrière-plan et la page affiche sa progression, mise à jour toutes les deux secondes.
-- **Import bloqué** (en attente depuis plus d'une minute, par exemple avec `QUEUE_CONNECTION=database` et aucun worker, ou en cours sans nouveau lot depuis dix minutes) : l'écran de l'import le signale et propose « Lancer maintenant », qui le traite dans la requête.
+- **L'import des dossiers s'exécute toujours dans la requête**, quel que soit `QUEUE_CONNECTION` (o2switch n'a pas de worker) : le fichier annuel MG Expertise, 514 dossiers, prend une quinzaine de secondes.
+- **Import bloqué** (resté en attente, par exemple lancé par une version précédente, ou en cours sans nouveau lot depuis dix minutes) : l'écran de l'import le signale et propose « Lancer maintenant ». En SSH : `php artisan mgp:lancer-imports` (ou `mgp:lancer-imports 3` pour l'import n° 3).
 - **Tâches planifiées** (analyse 2×/jour, exports programmés toutes les 5 minutes) : une seule ligne cron sur le serveur :
   ```
   * * * * * cd /chemin/vers/mg-planner && php artisan schedule:run >> /dev/null 2>&1

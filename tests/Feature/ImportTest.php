@@ -95,19 +95,43 @@ class ImportTest extends TestCase
         $this->assertSame(5, Dossier::query()->count());
     }
 
-    public function test_un_import_laisse_en_file_d_attente_se_voit_et_se_lance_depuis_l_ecran(): void
+    /** Import téléversé, analysé, puis laissé « en attente » comme par une version précédente sans worker. */
+    private function importEnAttente(User $admin, int $n = 3): Import
     {
-        Storage::fake('local');
-        Queue::fake(); // comme un serveur sans worker : le job reste dans la file
-        $admin = $this->utilisateur(Role::Admin);
         $this->utilisateur(Role::Collaborateur, ['code' => 'COL1']);
         $lignes = [];
-        for ($i = 1; $i <= 3; $i++) {
+        for ($i = 1; $i <= $n; $i++) {
             $lignes[] = sprintf('L%03d;Client %d;;BNC;;COL1;;;5;0%d/01/2026;30/04/2026;;;', $i, $i, $i);
         }
         $this->actingAs($admin)->post('/admin/imports', ['fichier' => $this->fichier($lignes)]);
         $import = Import::query()->latest('id')->firstOrFail();
-        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer");
+        $import->update(['statut' => 'en_attente', 'options' => ['creer_manquants' => false]]);
+
+        return $import;
+    }
+
+    public function test_l_import_se_fait_tout_de_suite_meme_avec_une_file_d_attente_configuree(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+        config(['queue.default' => 'database']); // .env repris d'une autre appli, sans worker
+        $admin = $this->utilisateur(Role::Admin);
+        $this->utilisateur(Role::Collaborateur, ['code' => 'COL1']);
+        $this->actingAs($admin)->post('/admin/imports', ['fichier' => $this->fichier(['L001;Client 1;;BNC;;COL1;;;5;01/01/2026;30/04/2026;;;'])]);
+        $import = Import::query()->latest('id')->firstOrFail();
+
+        $this->actingAs($admin)->post("/admin/imports/{$import->id}/confirmer")->assertSessionHas('succes');
+
+        $this->assertSame('termine', $import->refresh()->statut);
+        $this->assertSame(1, Dossier::query()->count());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_un_import_bloque_se_voit_et_se_lance_depuis_l_ecran(): void
+    {
+        Storage::fake('local');
+        $admin = $this->utilisateur(Role::Admin);
+        $import = $this->importEnAttente($admin);
 
         $this->actingAs($admin)->getJson("/admin/imports/{$import->id}/progression")
             ->assertOk()->assertJson(['statut' => 'en_attente', 'en_cours' => true, 'bloque' => false, 'total' => 3]);
@@ -124,6 +148,17 @@ class ImportTest extends TestCase
         $this->assertSame('termine', $import->refresh()->statut);
         $this->assertSame(3, Dossier::query()->count());
         $this->actingAs($admin)->getJson("/admin/imports/{$import->id}/progression")->assertJson(['en_cours' => false]);
+    }
+
+    public function test_la_commande_lance_les_imports_en_attente(): void
+    {
+        Storage::fake('local');
+        $import = $this->importEnAttente($this->utilisateur(Role::Admin), 2);
+
+        $this->artisan('mgp:lancer-imports')->expectsOutputToContain('terminé : 2 créé(s)')->assertSuccessful();
+
+        $this->assertSame('termine', $import->refresh()->statut);
+        $this->artisan('mgp:lancer-imports')->expectsOutput('Aucun import en attente.')->assertSuccessful();
     }
 
     public function test_sans_queue_connection_l_import_se_fait_dans_la_requete(): void
