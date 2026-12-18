@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReglagesRequest;
+use App\Ia\ReglagesIa;
+use App\Models\AuditLog;
 use App\Planification\JoursFeriesMartinique;
 use App\Planification\MoteurPlanification;
 use App\Services\Journal;
@@ -15,7 +17,7 @@ use Illuminate\View\View;
 
 class ReglageController extends Controller
 {
-    public function edit(Reglages $reglages, TempsProvider $temps): View
+    public function edit(Reglages $reglages, TempsProvider $temps, ReglagesIa $ia): View
     {
         $debut = $reglages->saisonDebut();
         $fin = $reglages->saisonFin();
@@ -38,6 +40,9 @@ class ReglageController extends Controller
             'moisChoisis' => $choisis,
             'feries' => $feries,
             'temps' => $temps,
+            'ia' => $ia,
+            'iaConso' => $this->consommationIa(),
+            'suggestionsReglesSeules' => config('planification.suggestions') === 'regles',
         ]);
     }
 
@@ -63,6 +68,25 @@ class ReglageController extends Controller
         $journal->ecrire('reglages', null, null, 'Réglages de saison mis à jour');
 
         return back()->with('succes', 'Réglages enregistrés.');
+    }
+
+    /**
+     * Appels à l'IA réussis depuis le début du mois (journal d'audit), pour suivre le coût.
+     *
+     * @return array{appels:int,jetons_entree:int,jetons_sortie:int}
+     */
+    private function consommationIa(): array
+    {
+        $out = ['appels' => 0, 'jetons_entree' => 0, 'jetons_sortie' => 0];
+        $lignes = AuditLog::query()->where('action', 'ia_appel')
+            ->where('created_at', '>=', now()->startOfMonth())->pluck('meta');
+        foreach ($lignes as $meta) {
+            $out['appels']++;
+            $out['jetons_entree'] += (int) ($meta['jetons_entree'] ?? 0);
+            $out['jetons_sortie'] += (int) ($meta['jetons_sortie'] ?? 0);
+        }
+
+        return $out;
     }
 
     public function analyser(MoteurPlanification $moteur): RedirectResponse

@@ -42,6 +42,7 @@ class Aide
                     'Depuis la fiche dossier, réaffectez un intervenant : MG Planner propose les personnes les moins chargées.',
                     'Ajustez la ventilation mensuelle des heures ; un écart important demande une justification.',
                     'Vous pouvez passer un dossier en « Revue associé » une fois votre revue terminée.',
+                    'Si l\'IA est activée, l\'« Assistant IA » du tableau de bord résume la campagne et répond à vos questions de planification ; les chiffres de MG Planner font foi.',
                 ],
             ],
             Role::Associe->value => [
@@ -54,6 +55,7 @@ class Aide
                     'Passez un dossier en « Liasse envoyée » une fois la liasse partie : les alertes automatiques se ferment.',
                     '« Répartition » signale les mois où un collaborateur dépasse sa capacité.',
                     'Les alertes critiques (retard de plus de 7 jours, dépassement de 20 % des heures) apparaissent en premier.',
+                    'Si l\'IA est activée, « Générer la synthèse » sur le tableau de bord donne l\'état de la campagne en quelques points et 3 actions prioritaires.',
                 ],
             ],
             Role::Admin->value => [
@@ -67,6 +69,7 @@ class Aide
                     '« Exports » : téléchargez en CSV, Excel ou PDF, ou programmez un envoi par e-mail.',
                     '« Journal d\'audit » : qui a changé quoi, et quand.',
                     '« Statistiques » : avancement, charge et retards de la campagne en graphiques.',
+                    '« Réglages », bloc « Intelligence artificielle » : activez Claude avec la clé API Anthropic du cabinet, choisissez le modèle et ce qui part vers l\'IA.',
                 ],
             ],
         ];
@@ -143,7 +146,29 @@ class Aide
                     'Dans la fiche dossier, cliquez sur « Réaffecter ».',
                     'Choisissez le rôle à remplacer (collaborateur, chef ou associé).',
                     'MG Planner propose les personnes compatibles les moins chargées sur les mois du dossier ; cliquez sur une proposition ou choisissez quelqu\'un d\'autre.',
+                    'Si l\'IA est activée, les propositions sont classées et expliquées en une phrase chacune. Seules les personnes retenues par les règles sont proposées.',
                     'La ventilation des heures est reportée sur la nouvelle personne.',
+                ],
+            ],
+            [
+                'id' => 'assistant-ia', 'titre' => 'Utiliser l\'assistant IA', 'icone' => 'bi-robot', 'roles' => $encadrement,
+                'etapes' => [
+                    'Sur le tableau de bord, bloc « Assistant IA » (visible si l\'administrateur a activé l\'IA).',
+                    'Cliquez sur « Générer la synthèse » : l\'IA lit la projection, les retards, les surcharges et les alertes ouvertes calculés par MG Planner, puis donne quelques constats et 3 actions prioritaires.',
+                    'La synthèse reste affichée (avec son heure de génération) jusqu\'à la prochaine analyse de planification, 6 heures au plus. « Régénérer la synthèse » la refait à la demande.',
+                    '« Demander à l\'IA » : posez une question sur la planification (ex. « Qui a de la marge en avril ? »). L\'IA répond uniquement à partir des données de MG Planner.',
+                    'Les chiffres font foi dans MG Planner : vérifiez une proposition dans Échéances, Répartition ou la fiche dossier avant d\'agir.',
+                ],
+            ],
+            [
+                'id' => 'regler-ia', 'titre' => 'Activer l\'IA (Claude)', 'icone' => 'bi-key', 'roles' => [Role::Admin->value],
+                'etapes' => [
+                    'Créez une clé API dans la console Anthropic du cabinet (console.anthropic.com, rubrique API Keys) et prévoyez un plafond de dépense.',
+                    'Menu « Réglages », bloc « Intelligence artificielle (Claude) » : collez la clé, choisissez le modèle (Claude Sonnet 5.5 par défaut), cochez « Activer l\'IA » et enregistrez.',
+                    'Cliquez sur « Tester la connexion » : MG Planner vérifie la clé et l\'accès au modèle, sans consommer de jetons.',
+                    'La clé est chiffrée et n\'est plus jamais affichée (seulement ses 4 derniers caractères). Pour la changer, collez la nouvelle ; « Supprimer la clé » désactive l\'IA.',
+                    'Par défaut, seuls les codes des dossiers et des collaborateurs partent vers l\'IA. Cochez « Envoyer les noms des dossiers à l\'IA » seulement si le cabinet l\'accepte.',
+                    'Chaque appel est inscrit au journal d\'audit (modèle, jetons consommés) ; le total du mois s\'affiche dans le bloc des réglages.',
                 ],
             ],
             [
@@ -183,6 +208,8 @@ class Aide
             ['q' => 'Les jours fériés de la Martinique sont-ils pris en compte ?', 'r' => 'Oui : 22 mai, 21 juillet, lundi de Pâques, Ascension, Pentecôte et les fériés nationaux sont exclus des jours ouvrés, de la ventilation et du calcul de charge.'],
             ['q' => 'Comment sont récupérés mes temps passés ?', 'r' => 'Par saisie dans la fiche dossier, ou par import CSV fait par l\'admin. La connexion directe à Suite Expert n\'est pas encore active.'],
             ['q' => 'Que veut dire « planification intelligente » ?', 'r' => 'MG Planner applique des règles claires : jours ouvrés, capacité de chacun, échéances, rythme réel de la campagne. Il signale les risques et propose des réaffectations, sans rien décider à votre place.'],
+            ['q' => 'Que fait l\'IA dans MG Planner ?', 'r' => 'C\'est une couche optionnelle (Claude, d\'Anthropic), activée par l\'administrateur. MG Planner reste la boîte à calcul : il compte les jours ouvrés, la charge, les échéances et projette la fin de campagne. L\'IA lit ces résultats, les résume, les explique et propose des priorités. Elle ne change aucun chiffre et ne propose jamais une personne que les règles jugent incompatible. Si elle est coupée ou indisponible, tout fonctionne comme avant.'],
+            ['q' => 'Quelles données partent vers l\'IA ?', 'r' => 'Seulement les données de planification déjà calculées : statuts, dates, heures, charge, capacité, projection, alertes. Les dossiers sont désignés par leur code (le nom de la société seulement si l\'administrateur l\'a autorisé) et les personnes par leur code collaborateur, jamais par leur nom. Aucune pièce, aucun commentaire, aucun compte.'],
             ['q' => 'Puis-je installer MG Planner sur mon téléphone ou mon ordinateur ?', 'r' => 'Oui. Sur Android, Chrome ou Edge : menu de votre profil puis « Installer l\'application » (ou « Installer » dans le menu du navigateur). Sur iPhone et iPad : dans Safari, bouton Partager puis « Sur l\'écran d\'accueil ». MG Planner s\'ouvre alors en plein écran, comme une application. Il a toujours besoin du réseau : aucun dossier n\'est gardé sur l\'appareil.'],
             ['q' => 'Comment passer en mode sombre ?', 'r' => 'Bouton lune en haut à droite. Le choix est gardé sur cet appareil.'],
             ['q' => 'Comment revoir la visite guidée ?', 'r' => 'Menu de votre profil (en haut à droite) puis « Revoir la visite », ou bouton du même nom en haut de cette page.'],

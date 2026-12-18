@@ -49,6 +49,68 @@
     </div>
 </div>
 
+@if ($assistantIa)
+    @php($synthese = $assistantIa['synthese'])
+    <section class="carte mb-4 assistant-ia" id="assistant-ia" aria-labelledby="t-assistant-ia" data-visite="assistant-ia">
+        <div class="carte__entete">
+            <div>
+                <h2 id="t-assistant-ia"><i class="bi bi-robot text-accent me-1" aria-hidden="true"></i>Assistant IA</h2>
+                <p class="sous-titre">Claude lit les indicateurs calculés par MG Planner, les résume et propose des priorités.</p>
+            </div>
+        </div>
+        <div class="carte__corps">
+            <p class="assistant-ia__rappel mb-3"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span>Les chiffres font foi dans MG Planner : l'IA les commente, elle ne les recalcule pas. Vérifiez une proposition dans Échéances, Répartition ou la fiche dossier avant d'agir.</span></p>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h3 class="h6 fw-bold mb-0">Synthèse de la campagne</h3>
+                        <form method="post" action="{{ route('ia.synthese') }}">@csrf
+                            <button class="btn btn-sm {{ $synthese ? 'btn-light' : 'btn-primary' }}" data-desactiver-envoi>
+                                <i class="bi bi-stars" aria-hidden="true"></i>{{ $synthese ? 'Régénérer la synthèse' : 'Générer la synthèse' }}
+                            </button>
+                        </form>
+                    </div>
+                    @if ($synthese)
+                        <p class="small text-muted mb-2">Générée le {{ \Illuminate\Support\Carbon::parse($synthese['genere_le'])->timezone(config('app.timezone'))->translatedFormat('j F Y à H:i') }}. Elle s'efface à la prochaine analyse de planification (6 h au plus).</p>
+                        <ul class="assistant-ia__points mb-3">
+                            @foreach ($synthese['points'] as $p)<li>{{ $p }}</li>@endforeach
+                        </ul>
+                        @if ($synthese['actions'])
+                            <h4 class="small fw-bold text-uppercase text-muted mb-1" style="letter-spacing:.05em">3 actions prioritaires</h4>
+                            <ol class="assistant-ia__actions">
+                                @foreach ($synthese['actions'] as $a)
+                                    <li><strong>{{ $a['titre'] }}</strong>@if ($a['detail'])<br><span class="small">{{ $a['detail'] }}</span>@endif</li>
+                                @endforeach
+                            </ol>
+                        @endif
+                    @else
+                        <p class="text-muted small mb-0">Aucune synthèse pour le moment. Cliquez sur « Générer la synthèse » : l'IA résume la projection, les retards, les surcharges et les alertes ouvertes, puis propose 3 actions prioritaires (quelques secondes).</p>
+                    @endif
+                </div>
+                <div class="col-lg-5">
+                    <h3 class="h6 fw-bold mb-2">Demander à l'IA</h3>
+                    <form method="post" action="{{ route('ia.question') }}">@csrf
+                        <label for="ia-question" class="form-label small">Votre question sur la planification</label>
+                        <textarea id="ia-question" name="question" rows="3" class="form-control mb-2" maxlength="{{ config('ia.question_max_caracteres') }}" required
+                                  placeholder="Ex. : Quels dossiers traiter en priorité cette semaine ? Qui a de la marge en avril ?">{{ session('ia_question', old('question')) }}</textarea>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="small text-muted">Réponse limitée aux données de planification de MG Planner.</span>
+                            <button class="btn btn-sm btn-primary" data-desactiver-envoi><i class="bi bi-send" aria-hidden="true"></i>Demander</button>
+                        </div>
+                    </form>
+                    @if (session('ia_reponse'))
+                        <div class="assistant-ia__reponse mt-3" aria-live="polite">
+                            {!! \Illuminate\Support\Str::markdown(session('ia_reponse'), ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+@elseif ($iaAActiver)
+    <p class="small text-muted mb-4"><i class="bi bi-robot me-1" aria-hidden="true"></i>Couche IA (Claude) non activée : synthèse de campagne et question libre s'activent dans <a href="{{ route('admin.reglages.edit') }}#ia">Administration › Réglages</a>.</p>
+@endif
+
 <div class="row g-3 mb-4">
     <div class="col-lg-4">
         <section class="carte h-100" aria-labelledby="t-encours" data-visite="encours">

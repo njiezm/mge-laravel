@@ -83,4 +83,103 @@
         </div>
     </div>
 </form>
+
+{{-- Couche IA (Claude) : formulaire séparé, la clé API n'est jamais réaffichée --}}
+<section class="carte mb-4" id="ia" aria-labelledby="t-ia">
+    <div class="carte__entete">
+        <div>
+            <h2 id="t-ia"><i class="bi bi-robot text-accent me-1" aria-hidden="true"></i>Intelligence artificielle (Claude)</h2>
+            <p class="sous-titre">MG Planner calcule, Claude explique : l'IA résume et classe les résultats des règles, elle ne les remplace pas.</p>
+        </div>
+        @if ($ia->utilisable())
+            <span class="badge-statut badge-statut--vert">Activée</span>
+        @elseif ($ia->active())
+            <span class="badge-statut badge-statut--orange">Activée, clé manquante</span>
+        @else
+            <span class="badge-statut badge-statut--gris">Désactivée</span>
+        @endif
+    </div>
+    <div class="carte__corps">
+        <div class="row g-4">
+            <div class="col-xl-7">
+                <form method="post" action="{{ route('admin.reglages.ia.update') }}" autocomplete="off">
+                    @csrf @method('put')
+                    <div class="form-check form-switch mb-3">
+                        <input type="hidden" name="active" value="0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="ia-active" name="active" value="1" @checked(old('active', $ia->active()))>
+                        <label class="form-check-label fw-semibold" for="ia-active">Activer l'IA</label>
+                        <div class="form-text">Synthèse de campagne et question libre sur le tableau de bord, suggestions de réaffectation expliquées.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ia-cle" class="form-label">Clé API Anthropic</label>
+                        <input id="ia-cle" type="password" name="cle_api" class="form-control @error('cle_api') is-invalid @enderror"
+                               placeholder="{{ $ia->aUneCle() ? 'Clé enregistrée '.$ia->cleMasquee().' : laisser vide pour la garder' : 'sk-ant-…' }}"
+                               autocomplete="new-password" spellcheck="false" aria-describedby="ia-cle-aide">
+                        @error('cle_api')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div id="ia-cle-aide" class="form-text">
+                            @if ($ia->aUneCle())
+                                Clé enregistrée, se termine par <strong class="num">{{ mb_substr($ia->cleMasquee(), -4) }}</strong>. Pour la remplacer, collez la nouvelle clé ; sinon laissez le champ vide.
+                            @else
+                                Aucune clé enregistrée. Créez une clé dans la console Anthropic (console.anthropic.com › API Keys), puis collez-la ici.
+                            @endif
+                            Elle est chiffrée avant d'être enregistrée et n'est plus jamais affichée.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ia-modele" class="form-label">Modèle</label>
+                        <select id="ia-modele" name="modele" class="form-select">
+                            @foreach (\App\Ia\ReglagesIa::modeles() as $id => $libelle)
+                                <option value="{{ $id }}" @selected(old('modele', $ia->modele()) === $id)>{{ $libelle }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="hidden" name="noms_dossiers" value="0">
+                        <input class="form-check-input" type="checkbox" id="ia-noms" name="noms_dossiers" value="1" @checked(old('noms_dossiers', $ia->envoyerNomsDossiers()))>
+                        <label class="form-check-label" for="ia-noms">Envoyer les noms des dossiers à l'IA</label>
+                        <div class="form-text">Décoché (recommandé) : seuls les codes dossier partent vers l'IA, jamais le nom de la société.</div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i>Enregistrer les réglages de l'IA</button>
+                    </div>
+                </form>
+
+                @if ($ia->aUneCle())
+                    <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                        <form method="post" action="{{ route('admin.reglages.ia.tester') }}">@csrf
+                            <button class="btn btn-light" data-desactiver-envoi><i class="bi bi-plug" aria-hidden="true"></i>Tester la connexion</button>
+                        </form>
+                        <form method="post" action="{{ route('admin.reglages.ia.cle.destroy') }}" data-confirmer="Supprimer la clé API ? L'IA sera désactivée.">@csrf @method('delete')
+                            <button class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Supprimer la clé</button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
+            <div class="col-xl-5">
+                <div class="encart-ia small">
+                    <h3 class="h6 fw-bold"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Ce qui part vers l'IA</h3>
+                    <ul class="mb-3">
+                        <li>Uniquement les données de planification déjà calculées par MG Planner : statuts, dates, heures prévues et réalisées, charge, capacité, projection, alertes.</li>
+                        <li><strong>Dossiers :</strong> leur code (ex. « 41207 »). Le nom de la société ne part que si la case « Envoyer les noms des dossiers » est cochée.</li>
+                        <li><strong>Personnes :</strong> toujours leur code collaborateur, jamais leur nom ni leur e-mail.</li>
+                        <li>Jamais : pièces, commentaires, checklists, montants, comptes et mots de passe.</li>
+                    </ul>
+                    <h3 class="h6 fw-bold"><i class="bi bi-calculator me-1" aria-hidden="true"></i>Qui décide</h3>
+                    <p class="mb-3">Les règles de MG Planner (jours ouvrés, fériés de la Martinique, capacité, échéances) restent la référence. L'IA ne propose jamais une personne que les règles jugent incompatible. Si elle est désactivée, lente ou en erreur, MG Planner continue avec les règles seules.</p>
+                    <h3 class="h6 fw-bold"><i class="bi bi-receipt me-1" aria-hidden="true"></i>Coût et traçabilité</h3>
+                    <p class="mb-1">Chaque appel est facturé sur le compte Anthropic du cabinet et inscrit au journal d'audit (modèle, jetons consommés). La synthèse n'est générée qu'à la demande.</p>
+                    <p class="mb-0 text-muted">Ce mois-ci : <strong class="num">{{ $iaConso['appels'] }}</strong> appel(s), <span class="num">{{ number_format($iaConso['jetons_entree'], 0, ',', ' ') }}</span> jetons envoyés, <span class="num">{{ number_format($iaConso['jetons_sortie'], 0, ',', ' ') }}</span> jetons reçus.</p>
+                    @if ($suggestionsReglesSeules)
+                        <p class="mt-3 mb-0 text-warning-emphasis"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Les suggestions de réaffectation restent calculées par les règles seules : le serveur est réglé sur <code>PLANIFICATION_SUGGESTIONS=regles</code> (mettre <code>auto</code> dans <code>.env</code> pour que l'IA les explique).</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 @endsection

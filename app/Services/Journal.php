@@ -55,6 +55,11 @@ class Journal
             'reglages' => 'Réglages modifiés',
             'reprise_mg_expertise' => 'Mise en place MG Expertise',
             'export_planifie' => 'Export planifié',
+            'ia_activation' => 'IA activée / désactivée',
+            'ia_cle' => 'Clé API IA',
+            'ia_reglages' => 'Réglages de l\'IA',
+            'ia_test' => 'Test de connexion IA',
+            'ia_appel' => 'Appel à l\'IA',
         ][$action] ?? $action;
     }
 }

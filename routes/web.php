@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AideController;
 use App\Http\Controllers\AlerteController;
+use App\Http\Controllers\AssistantIaController;
 use App\Http\Controllers\GuideFichierController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\CalendrierController;
@@ -84,6 +85,10 @@ Route::middleware(['auth', 'compte'])->group(function () {
     Route::middleware('role:chef,associe,admin')->group(function () {
         Route::get('/echeances', EcheanceController::class)->name('echeances');
         Route::get('/repartition', RepartitionController::class)->name('repartition');
+
+        // Assistant IA du tableau de bord (Claude) : appels facturés, donc limités.
+        Route::post('/ia/synthese', [AssistantIaController::class, 'synthese'])->middleware('throttle:ia')->name('ia.synthese');
+        Route::post('/ia/question', [AssistantIaController::class, 'question'])->middleware('throttle:ia')->name('ia.question');
     });
 
     // Administration
@@ -98,6 +103,9 @@ Route::middleware(['auth', 'compte'])->group(function () {
 
         Route::get('/reglages', [Admin\ReglageController::class, 'edit'])->name('reglages.edit');
         Route::put('/reglages', [Admin\ReglageController::class, 'update'])->name('reglages.update');
+        Route::put('/reglages/ia', [Admin\ReglageIaController::class, 'update'])->name('reglages.ia.update');
+        Route::post('/reglages/ia/tester', [Admin\ReglageIaController::class, 'tester'])->middleware('throttle:ia')->name('reglages.ia.tester');
+        Route::delete('/reglages/ia/cle', [Admin\ReglageIaController::class, 'supprimerCle'])->name('reglages.ia.cle.destroy');
 
         Route::get('/statistiques', Admin\StatistiqueController::class)->name('statistiques');
 

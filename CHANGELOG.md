@@ -3,6 +3,24 @@
 Toutes les évolutions notables de MG Planner sont notées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en [gestion sémantique](https://semver.org/lang/fr/).
 
+## [1.2.0] - 2026-12-18
+
+### Ajouté
+
+- Couche IA optionnelle (Claude, d'Anthropic), branchée avec la clé API du cabinet. MG Planner reste la boîte à calcul ; l'IA lit ses résultats, les résume, les explique et propose, sans jamais les remplacer.
+- Administration › Réglages, bloc « Intelligence artificielle (Claude) » : activer ou couper l'IA, clé API (chiffrée, jamais réaffichée : seuls ses 4 derniers caractères sont montrés), choix du modèle (Claude Sonnet 5.5 par défaut, Haiku 5.5 ou Opus 5.5), bouton « Tester la connexion », suppression de la clé, total des appels et des jetons du mois.
+- Tableau de bord (associé, chef de mission, admin) : bloc « Assistant IA ». « Générer la synthèse » donne l'état de la campagne en quelques points et 3 actions prioritaires, à partir de la projection, des retards, des surcharges et des alertes ouvertes. La synthèse est gardée jusqu'à la prochaine analyse (6 h au plus), avec son heure de génération.
+- « Demander à l'IA » : une question libre sur la planification, à laquelle l'IA répond uniquement à partir des données de MG Planner, avec le rappel que les chiffres font foi dans MG Planner.
+- Fiche dossier, « Réaffecter » : si l'IA est activée, les personnes proposées par les règles sont classées et expliquées en une phrase chacune.
+- Aide : gestes « Utiliser l'assistant IA » et « Activer l'IA (Claude) », deux nouvelles questions fréquentes.
+
+### Sécurité
+
+- Règle de confidentialité : vers l'IA ne partent que des données de planification déjà calculées. Les dossiers sont désignés par leur code (le nom de la société seulement si l'option « Envoyer les noms des dossiers à l'IA » est cochée, décochée par défaut), les personnes toujours par leur code collaborateur.
+- L'IA ne peut proposer qu'une personne déjà jugée compatible par les règles. Si elle est coupée, sans clé, en erreur ou trop lente, les suggestions retombent sur les règles seules.
+- Journal d'audit : activation, changement de clé (sans la clé), réglages, test de connexion et chaque appel à l'IA avec le modèle et les jetons consommés. La clé n'apparaît jamais dans les journaux.
+- Appels à l'IA limités à 6 par minute et par personne.
+
 ## [1.1.1] - 2026-12-14
 
 ### Corrigé

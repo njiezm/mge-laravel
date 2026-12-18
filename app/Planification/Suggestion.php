@@ -14,6 +14,8 @@ final class Suggestion
         public readonly float $chargeHeures,
         public readonly float $capaciteHeures,
         public readonly string $raison,
+        // Explication rédigée par l'IA (ClaudeSuggestionProvider) ; null pour les règles seules.
+        public readonly ?string $explication = null,
     ) {}
 
     public function tauxCharge(): float
