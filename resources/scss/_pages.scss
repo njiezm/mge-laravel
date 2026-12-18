@@ -140,6 +140,43 @@
 
 .ventilation-table input { max-width: 92px; text-align: right; }
 
+// Couche IA : encart de confidentialité (réglages) et assistant du tableau de bord
+.encart-ia {
+    background: var(--mg-accent-doux); border-radius: $border-radius-lg; padding: 1rem 1.15rem;
+    ul { padding-left: 1.1rem; }
+    li { margin-bottom: .3rem; }
+}
+.assistant-ia {
+    &__rappel {
+        display: flex; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--mg-muted);
+        background: var(--mg-orange-doux); border-radius: $border-radius; padding: .55rem .75rem;
+        i { color: var(--mg-orange); }
+    }
+    &__points { padding-left: 1.1rem; margin-bottom: 0; li { margin-bottom: .35rem; } }
+    &__actions {
+        list-style: none; padding: 0; margin: 0; counter-reset: action;
+        li {
+            counter-increment: action; position: relative; padding: .55rem 0 .55rem 2.2rem; border-bottom: 1px solid var(--mg-line);
+            &:last-child { border-bottom: 0; }
+            &::before {
+                content: counter(action); position: absolute; left: 0; top: .6rem;
+                width: 1.5rem; height: 1.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                background: var(--mg-accent); color: #fff; font-size: .75rem; font-weight: 700;
+            }
+        }
+    }
+    &__reponse {
+        background: var(--mg-surface-2); border: 1px solid var(--mg-line); border-radius: $border-radius; padding: .75rem .9rem; font-size: .9rem;
+        > :last-child { margin-bottom: 0; }
+        ul, ol { padding-left: 1.1rem; }
+    }
+}
+.suggestions-ia {
+    font-size: .8rem; color: var(--mg-muted); margin: .5rem 0 0; padding-left: 1.1rem;
+    li { margin-bottom: .25rem; }
+    strong { color: var(--mg-titre); }
+}
+
 // Impression / PDF navigateur
 @media print {
     .sidebar, .topbar, .page-entete__actions, .barre-filtres { display: none !important; }

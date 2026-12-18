@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatutDossier;
+use App\Ia\AssistantCampagne;
+use App\Ia\ReglagesIa;
 use App\Models\Alerte;
 use App\Models\Dossier;
 use App\Planification\ProjectionCampagne;
@@ -11,7 +13,7 @@ use Illuminate\View\View;
 
 class TableauDeBordController extends Controller
 {
-    public function __invoke(Request $request, ProjectionCampagne $projection): View
+    public function __invoke(Request $request, ProjectionCampagne $projection, ReglagesIa $ia, AssistantCampagne $assistant): View
     {
         $user = $request->user();
         $dossiers = Dossier::query()->visiblesPar($user)
@@ -47,6 +49,13 @@ class TableauDeBordController extends Controller
         $prochainesEcheances = $dossiers->filter(fn ($d) => ! $d->statut->estTermine() && $d->echeance && $d->echeance->gte($aujourdhui))
             ->sortBy('echeance')->take(5);
 
-        return view('tableau-de-bord', compact('kpi', 'proj', 'dossierEnCours', 'prochain', 'alertes', 'repartition', 'prochainesEcheances'));
+        // Assistant IA : associé, chef de mission et admin, si l'IA est activée. Aucun appel ici :
+        // la synthèse n'est générée qu'au clic, puis lue dans le cache.
+        $assistantIa = $user->estEncadrement() && $ia->utilisable()
+            ? ['synthese' => $assistant->synthese()]
+            : null;
+        $iaAActiver = $user->estAdmin() && ! $ia->utilisable();
+
+        return view('tableau-de-bord', compact('kpi', 'proj', 'dossierEnCours', 'prochain', 'alertes', 'repartition', 'prochainesEcheances', 'assistantIa', 'iaAActiver'));
     }
 }

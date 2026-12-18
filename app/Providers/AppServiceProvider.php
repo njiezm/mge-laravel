@@ -64,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
             return [Limit::perMinute(5)->by($cle), Limit::perMinute(20)->by($request->ip())];
         });
         RateLimiter::for('mot-de-passe-oublie', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
+        // Couche IA : chaque appel est facturé sur le compte Anthropic du cabinet.
+        RateLimiter::for('ia', fn (Request $request) => Limit::perMinute(6)->by('ia|'.($request->user()?->id ?? $request->ip())));
 
         View::composer('layouts.app', function ($view) {
             $user = auth()->user();

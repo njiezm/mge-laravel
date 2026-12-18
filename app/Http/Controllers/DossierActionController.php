@@ -111,10 +111,12 @@ class DossierActionController extends Controller
     {
         $this->authorize('piloter', $dossier);
         $role = RoleDossier::from($request->validate(['role' => ['required', Rule::enum(RoleDossier::class)]])['role']);
+        // Le fournisseur (règles ou IA) n'est connu qu'après le calcul : repli possible sur les règles.
+        $suggestions = $provider->suggererReaffectation($dossier, $role);
 
         return response()->json([
             'fournisseur' => $provider->nom(),
-            'suggestions' => $provider->suggererReaffectation($dossier, $role)->map(fn (Suggestion $s) => [
+            'suggestions' => $suggestions->map(fn (Suggestion $s) => [
                 'user_id' => $s->user->id,
                 'nom' => $s->user->nom_complet,
                 'role' => $s->user->role->libelle(),
@@ -122,6 +124,7 @@ class DossierActionController extends Controller
                 'capacite' => $s->capaciteHeures,
                 'taux' => (int) round($s->tauxCharge() * 100),
                 'raison' => $s->raison,
+                'explication' => $s->explication,
             ])->values(),
         ]);
     }

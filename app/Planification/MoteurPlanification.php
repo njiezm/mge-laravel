@@ -5,6 +5,7 @@ namespace App\Planification;
 use App\Enums\NiveauAlerte;
 use App\Enums\RoleDossier;
 use App\Enums\TypeAlerte;
+use App\Ia\AssistantCampagne;
 use App\Models\Alerte;
 use App\Models\Dossier;
 use Illuminate\Support\Carbon;
@@ -58,6 +59,9 @@ class MoteurPlanification
             ->where('cle', 'like', 'auto:%')
             ->whereNotIn('cle', $clesActives ?: ['-'])
             ->update(['ouverte' => false, 'levee_le' => now()]);
+
+        // La synthèse IA de la campagne repose sur ces alertes : elle est à régénérer.
+        AssistantCampagne::oublierSynthese();
 
         return ['creees' => $creees, 'fermees' => $fermees];
     }

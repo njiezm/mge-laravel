@@ -19,12 +19,29 @@ if (fiche) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'btn btn-sm btn-doux';
-                b.title = s.raison;
+                b.title = s.explication || s.raison;
                 b.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i>';
                 b.append(` ${s.nom} · ${s.taux} %`);
                 b.addEventListener('click', () => { select.value = String(s.user_id); select.focus(); });
                 zone.appendChild(b);
             });
+            // Classement expliqué par l'IA (Claude) : une phrase par proposition.
+            if (r.fournisseur === 'claude') {
+                const liste = document.createElement('ul');
+                liste.className = 'suggestions-ia w-100';
+                r.suggestions.filter((s) => s.explication).forEach((s) => {
+                    const li = document.createElement('li');
+                    const nom = document.createElement('strong');
+                    nom.textContent = s.nom;
+                    li.append(nom, ` : ${s.explication}`);
+                    liste.appendChild(li);
+                });
+                const note = document.createElement('p');
+                note.className = 'suggestions-ia w-100 mb-0 ps-0';
+                note.innerHTML = '<i class="bi bi-robot" aria-hidden="true"></i>';
+                note.append(' Classement expliqué par l\'IA. Charges et capacités calculées par MG Planner.');
+                zone.append(liste, note);
+            }
         } catch (e) {
             zone.innerHTML = '';
             window.mgp.notifier(e.message, 'erreur');
