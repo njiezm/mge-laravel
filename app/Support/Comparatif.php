@@ -56,6 +56,11 @@ class Comparatif
                 'maintenant' => 'Deux fois par jour, MG Planner repère retards, dépassements d\'heures, échéances proches et surcharges ; il projette la fin de campagne et propose des réaffectations. Des règles claires, pas de boîte noire.',
             ],
             [
+                'theme' => 'Intelligence artificielle', 'icone' => 'bi-robot',
+                'avant' => 'Aucune.',
+                'maintenant' => 'Couche IA optionnelle (Claude, avec la clé API du cabinet) : synthèse de campagne, question libre et suggestions de réaffectation expliquées. Elle s\'appuie sur les calculs de MG Planner sans les remplacer ; codes seulement, jamais les noms des personnes.',
+            ],
+            [
                 'theme' => 'Traçabilité et exports', 'icone' => 'bi-journal-text',
                 'avant' => 'Pas d\'historique des modifications ; exports à lancer à la main.',
                 'maintenant' => 'Journal d\'audit (qui, quoi, quand) et historique de la ventilation. Exports CSV, Excel ou PDF, et envois programmés par e-mail.',

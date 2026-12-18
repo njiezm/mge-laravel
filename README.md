@@ -2,7 +2,9 @@
 
 Outil de planification des dossiers du cabinet **MG Expertise** (Martinique) : qui traite quel dossier, pour quand, avec quelle charge, et où en est la campagne fiscale.
 
-MG Planner fait de la **planification intelligente par règles** : jours ouvrés (fériés de la Martinique exclus), capacité de chacun, échéances et rythme réel de la campagne. Il signale les risques et propose des réaffectations, sans décider à la place de l'équipe. Pas d'IA pour l'instant ; un point d'extension est prévu (voir « Planification »).
+MG Planner fait de la **planification intelligente par règles** : jours ouvrés (fériés de la Martinique exclus), capacité de chacun, échéances et rythme réel de la campagne. Il signale les risques et propose des réaffectations, sans décider à la place de l'équipe.
+
+Une **couche IA optionnelle** (Claude, avec la clé API Anthropic du cabinet) vient en complément : MG Planner reste la boîte à calcul, Claude lit ses résultats, les résume, les explique et propose des priorités, sans jamais les remplacer (voir « Couche IA (Claude) »).
 
 Laravel 12 · PHP 8.3 · PostgreSQL · Blade · Bootstrap 5.3 (thème maison aux couleurs MG Expertise) · FullCalendar · Frappe Gantt (MIT) · Chart.js.
 
@@ -13,6 +15,7 @@ Laravel 12 · PHP 8.3 · PostgreSQL · Blade · Bootstrap 5.3 (thème maison aux
 3. [Données réelles MG Expertise](#données-réelles-mg-expertise)
 4. [Structure du code](#structure-du-code)
 5. [Planification](#planification)
+   - [Couche IA (Claude)](#couche-ia-claude)
 6. [File d'attente, tâches planifiées et e-mails](#file-dattente-tâches-planifiées-et-e-mails)
 7. [Application installable (PWA)](#application-installable-pwa)
 8. [Mise en production](#mise-en-production)
@@ -95,7 +98,11 @@ app/
   Planification/    Règles : JoursFeriesMartinique, CalendrierOuvre, DetecteurRisques,
                     AnalyseCharge, ProjectionCampagne, MoteurPlanification
     Contrats/       SuggestionProvider (point d'extension), Suggestion, Risque
-    Regles/         RegleSuggestionProvider (implémentation par règles, active)
+    Regles/         RegleSuggestionProvider (implémentation par règles)
+    Ia/             ClaudeSuggestionProvider (classe et explique les suggestions des règles)
+  Ia/               Couche IA : ReglagesIa (clé chiffrée), ClientClaude (API Messages, journal),
+                    Pseudonymiseur (codes au lieu des noms), ContexteCampagne (indicateurs envoyés),
+                    AssistantCampagne (synthèse en cache, question libre), ErreurIa
   Temps/            TempsProvider : SaisieTempsProvider (actif), SuiteExpertProvider (désactivé)
   Import/           Lecture Excel/CSV, correspondance des en-têtes, analyse, exécution par lots
   Exports/          Jeux de données et formats CSV / XLSX / PDF
@@ -121,9 +128,29 @@ Rôles : **collaborateur** (ses dossiers), **chef de mission** et **associé** (
 - **Échéance proche** : sous 7 jours (réglable) avec un statut peu avancé ; critique à 2 jours.
 - **Surcharge** : charge ventilée d'un mois supérieure à la capacité (jours ouvrés hors fériés de la Martinique × heures par jour × temps de travail).
 - **Projection** : avancement pondéré par les heures, rythme par jour ouvré, date de fin estimée et écart avec la fin de saison.
-- **Réaffectation** : `SuggestionProvider` (interface dans `app/Planification/Contrats`). L'implémentation active, `RegleSuggestionProvider`, propose les personnes compatibles les moins chargées. Pour brancher un autre moteur (IA par exemple), créer une classe qui implémente l'interface, l'ajouter dans `config/planification.php` et choisir `PLANIFICATION_SUGGESTIONS` dans `.env`.
+- **Réaffectation** : `SuggestionProvider` (interface dans `app/Planification/Contrats`). `RegleSuggestionProvider` propose les personnes compatibles les moins chargées. Avec `PLANIFICATION_SUGGESTIONS=auto` (défaut), `ClaudeSuggestionProvider` part de ces candidats et, si l'IA est activée, les fait classer et expliquer par Claude ; sinon il renvoie les règles telles quelles. `PLANIFICATION_SUGGESTIONS=regles` force les règles seules. Un autre moteur s'ajoute dans `config/planification.php`.
 
 L'analyse tourne deux fois par jour (06:30 et 13:00) et à la demande (Administration › Réglages, ou `php artisan planification:analyser`). Les alertes sont dédoublonnées et se ferment seules quand le problème disparaît.
+
+### Couche IA (Claude)
+
+**Principe : MG Planner calcule, Claude explique.** Les règles ci-dessus restent la référence. Claude reçoit uniquement des indicateurs déjà calculés et ne fait que les résumer, les classer et proposer. Tout est désactivé tant que l'admin n'a pas activé l'IA et enregistré une clé.
+
+| Fonction | Où | Qui | Ce que fait Claude |
+|---|---|---|---|
+| Réglages | Administration › Réglages, bloc « Intelligence artificielle » (`/admin/reglages#ia`) | admin | — |
+| Suggestions de réaffectation expliquées | Fiche dossier › Réaffecter | chef, associé, admin | Classe les candidats **retenus par les règles** et explique chaque place en une ou deux phrases. Un code hors liste est ignoré. |
+| Synthèse de campagne | Tableau de bord, bloc « Assistant IA » (bouton « Générer la synthèse ») | chef, associé, admin | 3 à 6 constats + 3 actions prioritaires, à partir de la projection, des retards, des échéances à 14 jours, de la charge, des surcharges et des alertes ouvertes. |
+| Question libre | Tableau de bord, « Demander à l'IA » | chef, associé, admin | Répond à partir des mêmes données seulement, en 10 lignes au plus. |
+
+- **Réglages** (table `reglages`, clés `ia_*`) : activation ; clé API chiffrée avec `Crypt` (donc avec `APP_KEY`, et jamais réaffichée : seuls ses 4 derniers caractères sont montrés ; champ vide = clé conservée ; bouton de suppression) ; modèle (`claude-sonnet-5-5` par défaut, `claude-haiku-5-5`, `claude-opus-5-5`, liste dans `config/ia.php`) ; « Tester la connexion » (API Models, ne consomme pas de jetons) ; option « Envoyer les noms des dossiers à l'IA », décochée par défaut. **Si `APP_KEY` change, la clé est illisible : la ressaisir.**
+- **Confidentialité** (`app/Ia/Pseudonymiseur.php`) : un dossier part sous son code (ou `D` + identifiant), le nom de la société seulement si l'option est cochée ; une personne part toujours sous son code collaborateur (ou `P` + identifiant), jamais son nom ni son e-mail. Pas de pièces, commentaires, checklists, comptes. Les messages des alertes ne sont pas envoyés (seulement type, niveau, codes).
+- **Appel** (`app/Ia/ClientClaude.php`) : API Messages via le client HTTP de Laravel (pas de SDK), en-têtes `x-api-key` et `anthropic-version: 2026-10-21`, sortie JSON structurée (`output_config.format`) pour les suggestions et la synthèse, effort `low` (suggestions, question) ou `medium` (synthèse). Pour Sonnet 5.5 et Opus 5.5, repli serveur activé (`fallbacks: "default"`, bêta `server-side-fallback-2026-07-01`) si le modèle refuse de répondre. Délais : 12 s pour les suggestions, 45 s pour la synthèse et la question (`config/ia.php`). Erreurs 401, 402, 403, 404, 429, 5xx, 529 et délai dépassé traduites en messages clairs.
+- **Repli** : IA coupée, sans clé, en erreur ou trop lente → suggestions par les règles seules, sans message bloquant. La synthèse et la question affichent l'erreur.
+- **Cache** : la synthèse est gardée 6 h et effacée à chaque analyse (`MoteurPlanification::analyser`) ou changement des réglages IA. Afficher le tableau de bord n'appelle jamais l'IA.
+- **Journal d'audit** : `ia_activation`, `ia_cle` (sans la clé), `ia_reglages`, `ia_test`, et `ia_appel` pour chaque appel (usage, modèle, jetons d'entrée et de sortie, durée, résultat). Le bloc des réglages affiche le total du mois. Appels limités à 6 par minute et par personne (`throttle:ia`).
+
+Mise en route en production : aucune migration (les réglages IA utilisent la table `reglages`). Mettre `PLANIFICATION_SUGGESTIONS=auto` dans `.env` (ou supprimer la ligne), `php artisan config:cache`, puis Administration › Réglages › Intelligence artificielle : coller la clé, cocher « Activer l'IA », enregistrer et « Tester la connexion ». Côté Anthropic, prévoir un plafond de dépense mensuel sur le compte.
 
 **Temps réels** : saisie dans la fiche dossier ou import CSV (`code_dossier;code_collaborateur;date;heures;commentaire`). Le connecteur Suite Expert (`app/Temps/SuiteExpertProvider.php`) est **désactivé** : l'ancienne récupération par connexion automatique au site n'a pas été reprise. Ses éventuels identifiants se liraient uniquement dans `.env` (`SUITE_EXPERT_*`), jamais dans le code.
 
@@ -205,6 +232,7 @@ Même tableau que la page **Nouveautés** de l'application (source : `app/Suppor
 | **Jours fériés** | Calendrier de métropole, Pâques parfois à une date approximative. Ni le 22 mai ni le 21 juillet. | Calendrier de la Martinique : 22 mai, 21 juillet, Pâques, Ascension et Pentecôte calculés chaque année. Exclus des jours ouvrés, de la ventilation et de la charge. |
 | **Vues** | Un grand tableau et un calendrier. | Tableau de bord, Gantt, Mon planning, calendrier, kanban par glisser-déposer, Échéances et Répartition de la charge. |
 | **Planification intelligente** | Dates calculées une fois, à l'import. | Deux fois par jour, MG Planner repère retards, dépassements d'heures, échéances proches et surcharges ; il projette la fin de campagne et propose des réaffectations. Des règles claires, pas de boîte noire. |
+| **Intelligence artificielle** | Aucune. | Couche IA optionnelle (Claude, avec la clé API du cabinet) : synthèse de campagne, question libre et suggestions de réaffectation expliquées. Elle s'appuie sur les calculs de MG Planner sans les remplacer ; codes seulement, jamais les noms des personnes. |
 | **Traçabilité et exports** | Pas d'historique des modifications ; exports à lancer à la main. | Journal d'audit (qui, quoi, quand) et historique de la ventilation. Exports CSV, Excel ou PDF, et envois programmés par e-mail. |
 | **Import Excel** | Enregistrement direct, erreurs notées dans des fichiers techniques sur le serveur. | Aperçu avant import, erreurs ligne par ligne, comptes manquants créés seulement sur confirmation, modèle vide à télécharger, gros fichiers traités par lots. |
 | **Temps réels** | Récupérés en se connectant automatiquement à Suite Expert avec un compte partagé (copie de pages web, fragile). | Saisie dans la fiche dossier ou import d'un fichier CSV. Un connecteur Suite Expert propre pourra être branché plus tard. |
@@ -218,7 +246,7 @@ Même tableau que la page **Nouveautés** de l'application (source : `app/Suppor
 php artisan test
 ```
 
-Base dédiée `mg_planner_test` (PostgreSQL, voir `phpunit.xml`). Couverture : connexion (e-mail ou code, limitation des essais, compte désactivé), première connexion et politique de mot de passe, accès par rôle (un collaborateur ne voit ni Échéances, ni Répartition, ni Administration, ni les dossiers des autres), transitions de statut, import avec lignes invalides et par lots, jours fériés (22 mai, 21 juillet, lundi de Pâques, Ascension, Pentecôte), retards, dépassements et projection, exports CSV / XLSX / PDF et envoi programmé, aide, visite guidée et point « nouveau », seeder MG Expertise.
+Base dédiée `mg_planner_test` (PostgreSQL, voir `phpunit.xml`). Couverture : connexion (e-mail ou code, limitation des essais, compte désactivé), première connexion et politique de mot de passe, accès par rôle (un collaborateur ne voit ni Échéances, ni Répartition, ni Administration, ni les dossiers des autres), transitions de statut, import avec lignes invalides et par lots, jours fériés (22 mai, 21 juillet, lundi de Pâques, Ascension, Pentecôte), retards, dépassements et projection, exports CSV / XLSX / PDF et envoi programmé, aide, visite guidée et point « nouveau », seeder MG Expertise, couche IA (clé chiffrée et masquée, repli sur les règles en cas d'erreur ou de délai, aucune personne hors règles, pseudonymisation, synthèse en cache, droits par rôle ; l'API Anthropic est simulée avec `Http::fake`, aucun appel réel).
 
 ## Ce qui ne doit jamais être versionné
 

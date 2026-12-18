@@ -86,6 +86,20 @@
                 <a href="#faq"><i class="bi bi-question-circle text-accent" aria-hidden="true"></i>Questions fréquentes</a>
             </div>
         </section>
+        @if (auth()->user()->estEncadrement())
+            <section class="carte mb-3" aria-labelledby="t-aide-ia">
+                <div class="carte__entete"><h2 id="t-aide-ia"><i class="bi bi-robot text-accent me-1" aria-hidden="true"></i>L'IA en bref</h2></div>
+                <div class="carte__corps small">
+                    <p class="mb-2"><strong>MG Planner calcule, Claude explique.</strong> Les règles (jours ouvrés, fériés de la Martinique, capacité, échéances) restent la référence ; l'IA résume, classe et propose.</p>
+                    <ul class="mb-3 ps-3">
+                        <li>Synthèse de campagne et question libre sur le tableau de bord.</li>
+                        <li>Suggestions de réaffectation expliquées dans la fiche dossier.</li>
+                        <li>Codes seulement : jamais le nom des personnes.</li>
+                    </ul>
+                    <a href="#geste-assistant-ia" class="btn btn-light w-100"><i class="bi bi-signpost" aria-hidden="true"></i>Utiliser l'assistant IA</a>
+                </div>
+            </section>
+        @endif
         <section class="carte" aria-labelledby="t-version">
             <div class="carte__entete"><h2 id="t-version">Version {{ config('mgp.version') }}</h2></div>
             <div class="carte__corps">
