@@ -7,10 +7,11 @@
 | dans Administration › Réglages (table « reglages », clé chiffrée). Rien ici n'est secret.
 */
 return [
-    'url' => 'https://api.anthropic.com/v1/messages',
+    // Adresses de l'API : modifiables par .env (proxy d'entreprise, serveur de démonstration local).
+    'url' => env('IA_URL', 'https://api.anthropic.com/v1/messages'),
 
     // Utilisé par « Tester la connexion » : vérifie la clé et l'accès au modèle, sans consommer de jetons.
-    'url_modeles' => 'https://api.anthropic.com/v1/models',
+    'url_modeles' => env('IA_URL_MODELES', 'https://api.anthropic.com/v1/models'),
 
     // Version de l'API Messages envoyée dans l'en-tête « anthropic-version ».
     'version_api' => '2026-10-21',
